@@ -113,7 +113,7 @@ export function AdminStatusDistribution({ accessToken }: Props) {
           <h3 className="text-sm font-semibold text-ink-900 dark:text-ink-100">
             Status distribution
           </h3>
-          <p className="mt-1 text-xs text-ink-500">
+          <p className="mt-1 text-xs text-ink-600 dark:text-ink-300">
             {statusPeriods.find((item) => item.value === period)?.description}
           </p>
         </div>
@@ -133,7 +133,7 @@ export function AdminStatusDistribution({ accessToken }: Props) {
                 'rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ' +
                 (period === item.value
                   ? 'bg-white text-primary-700 shadow-sm dark:bg-ink-700 dark:text-primary-300'
-                  : 'text-ink-500 hover:text-ink-900 dark:hover:text-ink-100')
+                  : 'text-ink-600 dark:text-ink-300 hover:text-ink-900 dark:hover:text-ink-100')
               }
             >
               {item.label}
@@ -143,7 +143,7 @@ export function AdminStatusDistribution({ accessToken }: Props) {
       </div>
 
       {loading && (
-        <p role="status" className="mt-4 text-sm text-ink-500">
+        <p role="status" className="mt-4 text-sm text-ink-600 dark:text-ink-300">
           Loading complaint statuses...
         </p>
       )}
@@ -165,7 +165,7 @@ export function AdminStatusDistribution({ accessToken }: Props) {
       )}
 
       {!loading && !error && chartData.length === 0 && (
-        <p className="mt-4 text-sm text-ink-500">
+        <p className="mt-4 text-sm text-ink-600 dark:text-ink-300">
           No complaint statuses in this reporting period.
         </p>
       )}
@@ -187,7 +187,17 @@ export function AdminStatusDistribution({ accessToken }: Props) {
                     <Cell key={item.name} fill={item.color} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: '1px solid var(--civic-chart-tooltip-border)',
+                    backgroundColor: 'var(--civic-chart-tooltip-bg)',
+                    color: 'var(--civic-chart-tooltip-text)',
+                    fontSize: 12,
+                  }}
+                  labelStyle={{ color: 'var(--civic-chart-tooltip-text)' }}
+                  itemStyle={{ color: 'var(--civic-chart-tooltip-text)' }}
+                />
               </PieChart>
             </ResponsiveContainer>
           </div>

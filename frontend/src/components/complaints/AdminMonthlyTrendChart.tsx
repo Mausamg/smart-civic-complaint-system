@@ -169,7 +169,7 @@ export function AdminMonthlyTrendChart({
             Complaint trends
           </h3>
 
-          <p className="mt-1 text-xs text-ink-500">
+          <p className="mt-1 text-xs text-ink-600 dark:text-ink-300">
             {currentPeriod.description} · Submitted complaints
           </p>
         </div>
@@ -189,7 +189,7 @@ export function AdminMonthlyTrendChart({
                 'rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ' +
                 (period === item.value
                   ? 'bg-white text-primary-700 shadow-sm dark:bg-ink-700 dark:text-primary-300'
-                  : 'text-ink-500 hover:text-ink-900 dark:hover:text-ink-100')
+                  : 'text-ink-600 dark:text-ink-300 hover:text-ink-900 dark:hover:text-ink-100')
               }
             >
               {item.label}
@@ -199,7 +199,7 @@ export function AdminMonthlyTrendChart({
       </div>
 
       {loading && (
-        <p role="status" className="mt-4 text-sm text-ink-500">
+        <p role="status" className="mt-4 text-sm text-ink-600 dark:text-ink-300">
           Loading {period} complaint trends...
         </p>
       )}
@@ -221,7 +221,7 @@ export function AdminMonthlyTrendChart({
       )}
 
       {!loading && !error && !hasSubmissions && (
-        <p className="mt-4 rounded-xl bg-ink-50 p-4 text-center text-sm text-ink-500 dark:bg-ink-800/50">
+        <p className="mt-4 rounded-xl bg-ink-50 p-4 text-center text-sm text-ink-600 dark:text-ink-300 dark:bg-ink-800/50">
           No complaint submissions in this reporting period.
         </p>
       )}
@@ -250,20 +250,20 @@ export function AdminMonthlyTrendChart({
 
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#e5e7eb"
+                stroke="var(--civic-chart-grid)"
                 vertical={false}
               />
 
               <XAxis
                 dataKey="period"
-                tick={{ fontSize: 10, fill: '#67718c' }}
+                tick={{ fontSize: 10, fill: 'var(--civic-chart-tick)' }}
                 axisLine={false}
                 tickLine={false}
               />
 
               <YAxis
                 allowDecimals={false}
-                tick={{ fontSize: 11, fill: '#67718c' }}
+                tick={{ fontSize: 11, fill: 'var(--civic-chart-tick)' }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -271,9 +271,13 @@ export function AdminMonthlyTrendChart({
               <Tooltip
                 contentStyle={{
                   borderRadius: 12,
-                  border: '1px solid #e5e7eb',
+                  border: '1px solid var(--civic-chart-tooltip-border)',
+                  backgroundColor: 'var(--civic-chart-tooltip-bg)',
+                  color: 'var(--civic-chart-tooltip-text)',
                   fontSize: 12,
                 }}
+                labelStyle={{ color: 'var(--civic-chart-tooltip-text)' }}
+                itemStyle={{ color: 'var(--civic-chart-tooltip-text)' }}
               />
 
               <Area

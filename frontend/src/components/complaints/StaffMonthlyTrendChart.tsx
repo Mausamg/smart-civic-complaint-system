@@ -97,12 +97,12 @@ export function StaffMonthlyTrendChart({
         Monthly complaint submissions
       </h3>
 
-      <p className="mt-1 text-xs text-ink-500">
+      <p className="mt-1 text-xs text-ink-600 dark:text-ink-300">
         Assigned complaints submitted over the last six months.
       </p>
 
       {loading && (
-        <p role="status" className="mt-4 text-sm text-ink-500">
+        <p role="status" className="mt-4 text-sm text-ink-600 dark:text-ink-300">
           Loading monthly trend...
         </p>
       )}
@@ -126,7 +126,7 @@ export function StaffMonthlyTrendChart({
       )}
 
       {!loading && !error && !hasSubmissions && (
-        <p className="mt-4 rounded-xl bg-ink-50 p-4 text-center text-sm text-ink-500 dark:bg-ink-800/50">
+        <p className="mt-4 rounded-xl bg-ink-50 p-4 text-center text-sm text-ink-600 dark:text-ink-300 dark:bg-ink-800/50">
           No complaint submissions in the last six months.
         </p>
       )}
@@ -158,13 +158,13 @@ export function StaffMonthlyTrendChart({
 
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="#e5e7eb"
+                stroke="var(--civic-chart-grid)"
                 vertical={false}
               />
 
               <XAxis
                 dataKey="month"
-                tick={{ fontSize: 10, fill: '#67718c' }}
+                tick={{ fontSize: 10, fill: 'var(--civic-chart-tick)' }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -172,7 +172,7 @@ export function StaffMonthlyTrendChart({
               <YAxis
                 allowDecimals={false}
                 width={25}
-                tick={{ fontSize: 10, fill: '#67718c' }}
+                tick={{ fontSize: 10, fill: 'var(--civic-chart-tick)' }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -180,9 +180,13 @@ export function StaffMonthlyTrendChart({
               <Tooltip
                 contentStyle={{
                   borderRadius: 12,
-                  border: '1px solid #e5e7eb',
+                  border: '1px solid var(--civic-chart-tooltip-border)',
+                  backgroundColor: 'var(--civic-chart-tooltip-bg)',
+                  color: 'var(--civic-chart-tooltip-text)',
                   fontSize: 12,
                 }}
+                labelStyle={{ color: 'var(--civic-chart-tooltip-text)' }}
+                itemStyle={{ color: 'var(--civic-chart-tooltip-text)' }}
               />
 
               <Area
