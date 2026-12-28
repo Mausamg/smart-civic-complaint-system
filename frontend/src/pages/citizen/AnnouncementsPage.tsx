@@ -40,9 +40,9 @@ const categoryOptions: Array<{
 
 const categoryColors: Record<AnnouncementCategory, string> = {
   general: 'border-primary-200 bg-primary-50 text-primary-700 dark:border-primary-900 dark:bg-primary-950/40 dark:text-primary-300',
-  emergency: 'border-error-200 bg-error-50 text-error-700 dark:border-error-900 dark:bg-error-950/40 dark:text-error-300',
-  maintenance: 'border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-300',
-  policy: 'border-accent-200 bg-accent-50 text-accent-700 dark:border-accent-900 dark:bg-accent-950/40 dark:text-accent-300',
+  emergency: 'border-error-200 bg-error-50 text-error-700 dark:border-error-900 dark:bg-error-900/40 dark:text-error-300',
+  maintenance: 'border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-900 dark:bg-warning-900/40 dark:text-warning-300',
+  policy: 'border-accent-200 bg-accent-50 text-accent-700 dark:border-accent-900 dark:bg-accent-900/40 dark:text-accent-300',
   event: 'border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-900 dark:bg-purple-950/40 dark:text-purple-300',
 };
 
