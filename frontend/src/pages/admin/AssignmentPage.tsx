@@ -69,7 +69,7 @@ export function AssignmentPage() {
             <p className="mt-2 text-xs text-ink-500">{selected.address} · {selected.ward}</p>
 
             <div className="mt-4 space-y-4 border-t border-ink-100 pt-4 dark:border-ink-800">
-              <div className="rounded-lg bg-accent-50 p-3 dark:bg-accent-950/30">
+              <div className="rounded-lg bg-accent-50 p-3 dark:bg-accent-900/30">
                 <p className="flex items-center gap-1.5 text-xs font-semibold text-accent-700 dark:text-accent-300"><Sparkles className="h-4 w-4" /> AI suggestions</p>
                 <p className="mt-1 text-xs text-accent-700/90 dark:text-accent-300/90">Recommended department: <strong>{suggestedDept}</strong></p>
                 {suggestedStaff && <p className="mt-0.5 text-xs text-accent-700/90 dark:text-accent-300/90">Recommended staff: <strong>{suggestedStaff.name}</strong> ({suggestedStaff.activeComplaints} active, {suggestedStaff.satisfaction}★ rating)</p>}

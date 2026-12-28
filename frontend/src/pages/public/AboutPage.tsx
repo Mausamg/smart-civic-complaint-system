@@ -57,7 +57,7 @@ export function AboutPage() {
       <div className="mb-10 grid gap-5 md:grid-cols-3">
         {values.map((v) => (
           <Card key={v.title} className="p-6">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-50 text-primary-600 dark:bg-primary-950/40">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-50 text-primary-600 dark:bg-primary-950/40 dark:text-primary-300">
               <Icon name={v.icon} className="h-6 w-6" />
             </div>
             <h3 className="text-lg font-semibold text-ink-900 dark:text-ink-100">{v.title}</h3>
@@ -69,7 +69,7 @@ export function AboutPage() {
       <div className="mb-10 grid gap-5 md:grid-cols-2">
         {benefits.map((b) => (
           <Card key={b.title} className="p-6">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-50 text-accent-600 dark:bg-accent-950/40">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-50 text-accent-600 dark:bg-accent-900/40 dark:text-accent-300">
               <Icon name={b.icon} className="h-6 w-6" />
             </div>
             <h3 className="text-lg font-semibold text-ink-900 dark:text-ink-100">{b.title}</h3>
@@ -100,7 +100,7 @@ export function AboutPage() {
 
       <Card className="p-6">
         <div className="flex items-start gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-success-50 text-success-600 dark:bg-success-950/40">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-success-50 text-success-600 dark:bg-success-900/40 dark:text-success-300">
             <Lock className="h-5 w-5" />
           </div>
           <div>

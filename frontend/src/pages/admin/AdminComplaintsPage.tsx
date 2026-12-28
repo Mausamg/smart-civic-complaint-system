@@ -121,7 +121,7 @@ export function AdminComplaintsPage() {
         <div className="space-y-4">
           <Select label="Department" placeholder="Select department" options={[{ value: 'roads', label: 'Roads & Infrastructure' }, { value: 'sanitation', label: 'Sanitation' }, { value: 'electrical', label: 'Electrical' }]} />
           <Select label="Staff member" placeholder="Select staff" options={[{ value: 's1', label: 'Bishnu Gurung' }, { value: 's2', label: 'Sita Tamang' }]} />
-          <div className="rounded-lg bg-accent-50 p-3 text-xs text-accent-700 dark:bg-accent-950/30 dark:text-accent-300">
+          <div className="rounded-lg bg-accent-50 p-3 text-xs text-accent-700 dark:bg-accent-900/30 dark:text-accent-300">
             <AlertTriangle className="mr-1 inline h-3.5 w-3.5" /> AI suggestion: Sanitation department has the lowest workload (4 active) and is best suited for these complaints.
           </div>
         </div>

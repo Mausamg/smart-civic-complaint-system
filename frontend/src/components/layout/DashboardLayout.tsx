@@ -35,6 +35,34 @@ import { useEffect, useState,type ReactNode } from 'react';
 import { Link,NavLink,Outlet,useLocation,useNavigate } from 'react-router-dom';
 import { Logo } from './Logo';
 
+function ProfileAvatar({ name, src }: { name: string; src?: string }) {
+  const [failed, setFailed] = useState(false);
+  const imageSrc = src?.trim();
+  const initials = name.trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0])
+    .join('')
+    .toUpperCase() || '?';
+
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-100 text-[11px] font-semibold leading-none text-primary-700 dark:bg-primary-950/40 dark:text-primary-300"
+    >
+      {imageSrc && !failed ? (
+        <img
+          src={imageSrc}
+          alt=""
+          className="h-full w-full object-cover"
+          onError={() => setFailed(true)}
+        />
+      ) : initials}
+    </span>
+  );
+}
+
 interface NavItem {
   label: string;
   to: string;
@@ -396,7 +424,7 @@ export function DashboardLayout({ children }: { children?: ReactNode }) {
         <div className="border-t border-ink-100 p-3 dark:border-ink-800">
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-error-600 transition hover:bg-error-50 dark:hover:bg-error-950/40"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-error-700 dark:text-error-300 transition hover:bg-error-50 dark:hover:bg-error-900/40"
           >
             <LogOut className="h-[18px] w-[18px]" /> Logout
           </button>
@@ -498,14 +526,14 @@ export function DashboardLayout({ children }: { children?: ReactNode }) {
                           {unread} new
                         </span>
                       ) : (
-                        <span className="text-xs text-ink-400">
+                        <span className="text-xs text-ink-600 dark:text-ink-300">
                           All caught up
                         </span>
                       )}
                     </div>
                     <div className="max-h-80 overflow-y-auto scrollbar-thin">
                       {staffNotifications.length === 0 ? (
-                        <p className="px-4 py-5 text-center text-xs text-ink-500">
+                        <p className="px-4 py-5 text-center text-xs text-ink-600 dark:text-ink-300">
                           No notifications yet.
                         </p>
                       ) : (
@@ -527,10 +555,10 @@ export function DashboardLayout({ children }: { children?: ReactNode }) {
                               <p className="text-sm font-medium text-ink-900 dark:text-ink-100">
                                 {n.title}
                               </p>
-                              <p className="mt-0.5 line-clamp-2 text-xs text-ink-500">
+                              <p className="mt-0.5 line-clamp-2 text-xs text-ink-600 dark:text-ink-300">
                                 {n.message}
                               </p>
-                              <p className="mt-1 text-[10px] text-ink-400">
+                              <p className="mt-1 text-[10px] text-ink-600 dark:text-ink-300">
                                 {new Date(n.createdAtUtc).toLocaleString()}
                               </p>
                             </div>
@@ -538,7 +566,7 @@ export function DashboardLayout({ children }: { children?: ReactNode }) {
                         ))
                       )}
                     </div>
-                    <Link to={`${notifPrefix}/notifications`} onClick={() => setNotifOpen(false)} className="block border-t border-ink-100 px-4 py-2.5 text-center text-xs font-medium text-primary-600 hover:bg-ink-50 dark:border-ink-800 dark:hover:bg-ink-800">
+                    <Link to={`${notifPrefix}/notifications`} onClick={() => setNotifOpen(false)} className="block border-t border-ink-100 px-4 py-2.5 text-center text-xs font-medium text-primary-700 dark:text-primary-300 hover:bg-ink-50 dark:border-ink-800 dark:hover:bg-ink-800">
                       View all notifications
                     </Link>
                   </div>
@@ -551,9 +579,10 @@ export function DashboardLayout({ children }: { children?: ReactNode }) {
                 onClick={() => setProfileOpen((o) => !o)}
                 className="flex h-9 items-center gap-2 rounded-lg pl-1.5 pr-2 hover:bg-ink-100 dark:hover:bg-ink-800"
                 aria-haspopup="true"
+                aria-label={`${user.name} account menu`}
                 aria-expanded={profileOpen}
               >
-                <img src={user.avatar} alt="" className="h-7 w-7 rounded-full object-cover" />
+                <ProfileAvatar key={user.avatar ?? ''} name={user.name} src={user.avatar} />
                 <span className="hidden text-sm font-medium text-ink-700 sm:block dark:text-ink-200">{user.name.split(' ')[0]}</span>
                 <ChevronDown className="hidden h-3.5 w-3.5 text-ink-400 sm:block" />
               </button>
@@ -568,7 +597,7 @@ export function DashboardLayout({ children }: { children?: ReactNode }) {
                     </div>
                     <Link to={`${notifPrefix}/profile`} onClick={() => setProfileOpen(false)} className="block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-ink-100 dark:text-ink-200 dark:hover:bg-ink-800">My Profile</Link>
                     <Link to={`${notifPrefix}/settings`} onClick={() => setProfileOpen(false)} className="block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-ink-100 dark:text-ink-200 dark:hover:bg-ink-800">Settings</Link>
-                    <button onClick={handleLogout} className="block w-full rounded-lg px-3 py-2 text-left text-sm text-error-600 hover:bg-error-50 dark:hover:bg-error-950/40">Logout</button>
+                    <button onClick={handleLogout} className="block w-full rounded-lg px-3 py-2 text-left text-sm text-error-700 dark:text-error-300 hover:bg-error-50 dark:hover:bg-error-900/40">Logout</button>
                   </div>
                 </>
               )}

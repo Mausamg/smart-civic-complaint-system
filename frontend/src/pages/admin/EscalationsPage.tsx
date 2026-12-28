@@ -154,10 +154,10 @@ export function EscalationsPage() {
         }
       />
 
-      <Card className="mb-5 border-warning-200 bg-warning-50/50 p-4 dark:border-warning-900 dark:bg-warning-950/20">
+      <Card className="mb-5 border-warning-200 bg-warning-50/50 p-4 dark:border-warning-900 dark:bg-warning-900/30">
         <div className="flex items-start gap-3">
           <AlertTriangle
-            className="mt-0.5 h-5 w-5 shrink-0 text-warning-600"
+            className="mt-0.5 h-5 w-5 shrink-0 text-warning-600 dark:text-warning-300"
             aria-hidden="true"
           />
           <p className="text-sm leading-6 text-ink-700 dark:text-ink-200">
@@ -221,20 +221,20 @@ export function EscalationsPage() {
                 to={`/admin/complaints/${encodeURIComponent(complaint.id)}`}
                 className="flex items-center gap-4 rounded-xl p-4 transition-colors hover:bg-ink-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-ink-800/40"
               >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-error-50 text-error-600 dark:bg-error-950/40">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-error-50 text-error-600 dark:bg-error-900/40 dark:text-error-300">
                   <AlertTriangle className="h-5 w-5" />
                 </div>
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-error-100 px-2.5 py-1 text-xs font-semibold text-error-700">
+                    <span className="rounded-full bg-error-100 px-2.5 py-1 text-xs font-semibold text-error-700 dark:bg-error-900/40 dark:text-error-300">
                       Critical
                     </span>
                     <span className="rounded-full bg-ink-100 px-2.5 py-1 text-xs font-medium text-ink-700 dark:bg-ink-800 dark:text-ink-200">
                       {readable(complaint.status)}
                     </span>
                     {!complaint.assignedToUserId && (
-                      <span className="text-xs font-medium text-warning-600">
+                      <span className="text-xs font-medium text-warning-700 dark:text-warning-300">
                         Unassigned
                       </span>
                     )}

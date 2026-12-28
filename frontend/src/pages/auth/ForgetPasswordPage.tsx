@@ -26,12 +26,12 @@ export function ForgotPasswordPage() {
   return (
     <AuthLayout title="Forgot password" subtitle="Enter your email and we will send you a reset link.">
       {sent ? (
-        <div className="rounded-2xl border border-success-200 bg-success-50 p-6 text-center dark:border-success-900 dark:bg-success-950/30">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-success-100 text-success-600">
+        <div className="rounded-2xl border border-success-200 bg-success-50 p-6 text-center dark:border-success-900 dark:bg-success-900/30">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-success-100 text-success-600 dark:bg-success-900/60 dark:text-success-300">
             <Mail className="h-6 w-6" />
           </div>
           <p className="text-base font-semibold text-success-800 dark:text-success-300">Check your email</p>
-          <p className="mt-1 text-sm text-success-700 dark:text-success-400">We sent a reset link to {email || 'your email'}. The link expires in 30 minutes.</p>
+          <p className="mt-1 text-sm text-success-700 dark:text-success-300">We sent a reset link to {email || 'your email'}. The link expires in 30 minutes.</p>
           <Button variant="outline" className="mt-4" onClick={() => navigate('/reset-password')}>I have my code — reset</Button>
         </div>
       ) : (

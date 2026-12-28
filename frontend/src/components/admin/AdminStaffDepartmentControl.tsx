@@ -192,13 +192,13 @@ export function AdminStaffDepartmentControl({
           </div>
 
           {!valid && (
-            <p role="alert" className="text-sm text-error-600">
+            <p role="alert" className="text-sm text-error-700 dark:text-error-300">
               Select an active department.
             </p>
           )}
 
           {error && (
-            <p role="alert" className="rounded-lg border border-error-200 bg-error-50 p-3 text-sm text-error-700 dark:bg-error-950/20">
+            <p role="alert" className="rounded-lg border border-error-200 bg-error-50 p-3 text-sm text-error-700 dark:border-error-800 dark:bg-error-900/30 dark:text-error-200">
               {error}
             </p>
           )}

@@ -11,7 +11,7 @@ export function Logo({ className, showText = true, size = 'md' }: { className?: 
       </span>
       {showText && (
         <span className={cn('font-bold tracking-tight text-ink-900 dark:text-ink-100', textSize)}>
-          Civic<span className="text-primary-600">Link</span>
+          Civic<span className="text-primary-600 dark:text-primary-300">Link</span>
         </span>
       )}
     </span>

@@ -1,4 +1,5 @@
 import { CitizenComplaintCard } from '@/components/complaints/CitizenComplaintCard';
+import { LiveComplaintStatusBadge } from '@/components/complaints/LiveComplaintCard';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -456,9 +457,9 @@ export function CitizenDashboard() {
       />
 
       {/* Emergency notice */}
-      <div className="mb-6 flex items-start gap-3 rounded-2xl border border-error-200 bg-error-50 p-4 dark:border-error-900 dark:bg-error-950/30">
-        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-error-600" />
-        <div className="text-sm text-error-800 dark:text-error-300">
+      <div className="mb-6 flex items-start gap-3 rounded-2xl border border-error-200 bg-error-50 p-4 dark:border-error-700 dark:bg-error-900">
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-error-600 dark:text-error-200" />
+        <div className="text-sm text-error-800 dark:text-error-200">
           <p className="font-semibold">Emergency reporting notice</p>
           <p className="mt-0.5">This system is not for emergencies. For urgent safety issues call Police 100, Ambulance 102, or Fire 101.</p>
         </div>
@@ -467,7 +468,7 @@ export function CitizenDashboard() {
       {complaintsError && (
         <div
           role="alert"
-          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error-200 bg-error-50 p-4 dark:border-error-900 dark:bg-error-950/30"
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error-200 bg-error-50 p-4 dark:border-error-900 dark:bg-error-900/30"
         >
           <p className="text-sm text-error-700 dark:text-error-300">
             {complaintsError}
@@ -475,7 +476,7 @@ export function CitizenDashboard() {
           <button
             type="button"
             onClick={() => setComplaintsRetry((n) => n + 1)}
-            className="rounded-lg border border-error-300 px-3 py-1.5 text-xs font-semibold text-error-700 hover:bg-error-100 dark:text-error-300"
+            className="rounded-lg border border-error-300 px-3 py-1.5 text-xs font-semibold text-error-700 hover:bg-error-100 dark:border-error-700 dark:text-error-300 dark:hover:bg-error-900/60"
           >
             Retry
           </button>
@@ -499,15 +500,15 @@ export function CitizenDashboard() {
             </h3>
 
             {complaintsLoading ? (
-              <p className="mt-5 text-sm text-ink-500">
+              <p className="mt-5 text-sm text-ink-600 dark:text-ink-300">
                 Loading complaint statistics...
               </p>
             ) : complaintsError ? (
-              <p className="mt-5 text-sm text-ink-500">
+              <p className="mt-5 text-sm text-ink-600 dark:text-ink-300">
                 Statistics are temporarily unavailable.
               </p>
             ) : statusDistribution.length === 0 ? (
-              <p className="mt-5 text-sm text-ink-500">
+              <p className="mt-5 text-sm text-ink-600 dark:text-ink-300">
                 No complaints submitted yet.
               </p>
             ) : (
@@ -533,9 +534,13 @@ export function CitizenDashboard() {
                       <Tooltip
                         contentStyle={{
                           borderRadius: 12,
-                          border: '1px solid #e5e7eb',
+                          border: '1px solid var(--civic-chart-tooltip-border)',
+                          backgroundColor: 'var(--civic-chart-tooltip-bg)',
+                          color: 'var(--civic-chart-tooltip-text)',
                           fontSize: 12,
                         }}
+                        labelStyle={{ color: 'var(--civic-chart-tooltip-text)' }}
+                        itemStyle={{ color: 'var(--civic-chart-tooltip-text)' }}
                       />
                     </PieChart>
                   </ResponsiveContainer>
@@ -572,22 +577,22 @@ export function CitizenDashboard() {
               </h3>
               <Link
                 to="/citizen/complaints"
-                className="text-xs font-medium text-primary-600 hover:underline"
+                className="text-xs font-medium text-primary-700 hover:underline dark:text-primary-300"
               >
                 View all
               </Link>
             </div>
 
             {complaintsLoading ? (
-              <p className="mt-4 text-sm text-ink-500">
+              <p className="mt-4 text-sm text-ink-600 dark:text-ink-300">
                 Loading recent complaints...
               </p>
             ) : complaintsError ? (
-              <p className="mt-4 text-sm text-ink-500">
+              <p className="mt-4 text-sm text-ink-600 dark:text-ink-300">
                 Recent activity is unavailable.
               </p>
             ) : recent.length === 0 ? (
-              <p className="mt-4 text-sm text-ink-500">
+              <p className="mt-4 text-sm text-ink-600 dark:text-ink-300">
                 No complaint activity yet.
               </p>
             ) : (
@@ -599,17 +604,17 @@ export function CitizenDashboard() {
                     className="group flex items-center gap-3 rounded-xl border border-ink-100 p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-300 hover:bg-primary-50/40 hover:shadow-sm focus-visible:border-primary-400 motion-reduce:transform-none dark:border-ink-800 dark:hover:bg-primary-950/20"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-ink-900 group-hover:text-primary-600 dark:text-ink-100">
+                      <p className="truncate text-sm font-medium text-ink-900 group-hover:text-primary-700 dark:group-hover:text-primary-300 dark:text-ink-100">
                         {item.title}
                       </p>
-                      <p className="mt-0.5 text-xs text-ink-500">
+                      <p className="mt-0.5 text-xs text-ink-600 dark:text-ink-300">
                         ID: {item.id.slice(0, 8)} · Updated{' '}
                         {timeAgo(item.updatedAt ?? item.createdAt)}
                       </p>
                     </div>
 
-                    <span className="shrink-0 rounded-full bg-ink-100 px-2.5 py-1 text-[10px] font-medium text-ink-700 dark:bg-ink-800 dark:text-ink-200">
-                      {statusLabel(item.status)}
+                    <span className="shrink-0">
+                      <LiveComplaintStatusBadge status={statusLabel(item.status)} />
                     </span>
                   </Link>
                 ))}
@@ -625,22 +630,22 @@ export function CitizenDashboard() {
               </h3>
               <Link
                 to="/citizen/report"
-                className="text-xs font-medium text-primary-600 hover:underline"
+                className="text-xs font-medium text-primary-700 hover:underline dark:text-primary-300"
               >
                 Report new
               </Link>
             </div>
 
             {complaintsLoading ? (
-              <p className="text-sm text-ink-500">
+              <p className="text-sm text-ink-600 dark:text-ink-300">
                 Loading recent submissions...
               </p>
             ) : complaintsError ? (
-              <p className="text-sm text-ink-500">
+              <p className="text-sm text-ink-600 dark:text-ink-300">
                 Recent submissions are unavailable.
               </p>
             ) : recentSubmitted.length === 0 ? (
-              <p className="text-sm text-ink-500">
+              <p className="text-sm text-ink-600 dark:text-ink-300">
                 You haven't submitted any complaints yet.
               </p>
             ) : (
@@ -728,7 +733,7 @@ export function CitizenDashboard() {
           <Card className="p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Bell className="h-4 w-4 text-primary-600" />
+                <Bell className="h-4 w-4 text-primary-700 dark:text-primary-300" />
                 <h3 className="text-sm font-semibold text-ink-900 dark:text-ink-100">
                   Notifications
                 </h3>
@@ -747,12 +752,12 @@ export function CitizenDashboard() {
             </div>
 
             {notificationsLoading ? (
-              <p role="status" className="mt-4 text-xs text-ink-500">
+              <p role="status" className="mt-4 text-xs text-ink-600 dark:text-ink-300">
                 Loading notifications...
               </p>
             ) : notificationsError ? (
               <div role="alert" className="mt-4 space-y-2">
-                <p className="text-xs text-error-600">
+                <p className="text-xs text-error-700 dark:text-error-300">
                   {notificationsError}
                 </p>
 
@@ -762,13 +767,13 @@ export function CitizenDashboard() {
                     setNotificationsLoading(true);
                     setNotificationsRetry((n) => n + 1);
                   }}
-                  className="text-xs font-medium text-primary-600 hover:underline"
+                  className="text-xs font-medium text-primary-700 dark:text-primary-300 hover:underline"
                 >
                   Try again
                 </button>
               </div>
             ) : recentNotifications.length === 0 ? (
-              <p className="mt-4 rounded-xl border border-dashed border-ink-200 p-4 text-center text-xs text-ink-500 dark:border-ink-700">
+              <p className="mt-4 rounded-xl border border-dashed border-ink-200 p-4 text-center text-xs text-ink-600 dark:text-ink-300 dark:border-ink-700">
                 No notifications yet.
               </p>
             ) : (
@@ -796,15 +801,15 @@ export function CitizenDashboard() {
                         item.isRead ? 'pl-4' : ''
                       }`}
                     >
-                      <p className="line-clamp-2 break-words text-xs font-semibold text-ink-900 group-hover:text-primary-600 dark:text-ink-100">
+                      <p className="line-clamp-2 break-words text-xs font-semibold text-ink-900 group-hover:text-primary-700 dark:group-hover:text-primary-300 dark:text-ink-100">
                         {item.title}
                       </p>
 
-                      <p className="mt-1 line-clamp-2 break-words text-[11px] text-ink-500">
+                      <p className="mt-1 line-clamp-2 break-words text-[11px] text-ink-600 dark:text-ink-300">
                         {item.message}
                       </p>
 
-                      <p className="mt-1 text-[10px] text-ink-400">
+                      <p className="mt-1 text-[10px] text-ink-600 dark:text-ink-300">
                         {timeAgo(item.createdAtUtc)}
                       </p>
                     </div>
@@ -815,7 +820,7 @@ export function CitizenDashboard() {
 
             <Link
               to="/citizen/notifications"
-              className="mt-3 block text-center text-xs font-medium text-primary-600 hover:underline"
+              className="mt-3 block text-center text-xs font-medium text-primary-700 dark:text-primary-300 hover:underline"
             >
               View all notifications
             </Link>

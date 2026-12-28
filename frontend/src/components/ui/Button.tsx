@@ -18,7 +18,7 @@ const variantClasses: Record<Variant, string> = {
   primary:
     'bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 shadow-sm disabled:bg-primary-300',
   secondary:
-    'bg-secondary-600 text-white hover:bg-secondary-700 active:bg-secondary-800 shadow-sm disabled:bg-secondary-300',
+    'bg-secondary-700 text-white hover:bg-secondary-800 active:bg-secondary-900 shadow-sm disabled:bg-secondary-300',
   outline:
     'border border-ink-200 bg-white text-ink-700 hover:bg-ink-50 hover:border-ink-300 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-200 dark:hover:bg-ink-800',
   ghost:
@@ -26,9 +26,9 @@ const variantClasses: Record<Variant, string> = {
   danger:
     'bg-error-600 text-white hover:bg-error-700 active:bg-error-800 shadow-sm disabled:bg-error-300',
   success:
-    'bg-success-600 text-white hover:bg-success-700 active:bg-success-800 shadow-sm disabled:bg-success-300',
+    'bg-success-700 text-white hover:bg-success-800 active:bg-success-900 shadow-sm disabled:bg-success-300',
   warning:
-    'bg-warning-500 text-white hover:bg-warning-600 active:bg-warning-700 shadow-sm disabled:bg-warning-300',
+    'bg-warning-700 text-white hover:bg-warning-800 active:bg-warning-900 shadow-sm disabled:bg-warning-300',
 };
 
 const sizeClasses: Record<Size, string> = {

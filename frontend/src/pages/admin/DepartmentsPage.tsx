@@ -460,7 +460,7 @@ export function DepartmentsPage() {
                     <h3 className="text-sm font-semibold text-ink-900 dark:text-ink-100">{d.name}</h3>
                     <p className="mt-0.5 text-xs text-ink-500">Head: {d.headStaffName?.trim() || 'Not assigned'}</p>
                   </div>
-                  <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold', d.isActive ? 'bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300' : 'bg-ink-100 text-ink-500 dark:bg-ink-800')}>{d.isActive ? 'Active' : 'Inactive'}</span>
+                  <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold', d.isActive ? 'bg-success-100 text-success-700 dark:bg-success-900/40 dark:text-success-300' : 'bg-ink-100 text-ink-600 dark:bg-ink-800 dark:text-ink-200')}>{d.isActive ? 'Active' : 'Inactive'}</span>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-lg bg-ink-50 p-2 dark:bg-ink-800/50"><p className="text-ink-400">Staff</p><p className="font-semibold text-ink-700 dark:text-ink-200">{d.staffCount}</p></div>
@@ -551,7 +551,7 @@ export function DepartmentsPage() {
                     <h3 className="truncate text-sm font-semibold text-ink-900 dark:text-ink-100">{s.name}</h3>
                     <p className="truncate text-xs text-ink-500">{s.role} · {s.department}</p>
                   </div>
-                  <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold', s.isActive ? 'bg-success-100 text-success-700 dark:bg-success-950/40 dark:text-success-300' : 'bg-ink-100 text-ink-500 dark:bg-ink-800')}>{s.isActive ? 'Active' : 'Inactive'}</span>
+                  <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold', s.isActive ? 'bg-success-100 text-success-700 dark:bg-success-900/40 dark:text-success-300' : 'bg-ink-100 text-ink-600 dark:bg-ink-800 dark:text-ink-200')}>{s.isActive ? 'Active' : 'Inactive'}</span>
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-xs text-center">
                   <div className="rounded-lg bg-ink-50 p-2 dark:bg-ink-800/50"><p className="text-ink-400">Active</p><p className="font-semibold text-ink-700 dark:text-ink-200">{s.activeComplaints}</p></div>

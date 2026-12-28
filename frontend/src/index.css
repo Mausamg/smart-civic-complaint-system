@@ -5,7 +5,23 @@
 
 @config "../tailwind.config.js";
 
+/* Keep Leaflet panes and controls below application navigation and overlays. */
+.leaflet-container {
+  isolation: isolate;
+}
+
 @layer base {
+  /* Theme-aware scrollbars without changing scroll dimensions. */
+  :root {
+    --civic-scrollbar-thumb: #67718c;
+    scrollbar-color: var(--civic-scrollbar-thumb) transparent;
+  }
+
+  .dark {
+    --civic-scrollbar-thumb: #8690a8;
+    scrollbar-color: var(--civic-scrollbar-thumb) transparent;
+  }
+
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -36,10 +52,36 @@
     @apply border-ink-800 bg-ink-900;
   }
   .input-base {
-    @apply w-full rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20;
+    @apply w-full rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-600 transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20;
   }
+  /* Shared chart presentation colors. */
+  :root {
+    --civic-chart-tick: #525a72;
+    --civic-chart-grid: #e5e7eb;
+    --civic-chart-tooltip-bg: #ffffff;
+    --civic-chart-tooltip-border: #d5d9e2;
+    --civic-chart-tooltip-text: #1f2333;
+  }
+
+  .dark {
+    --civic-chart-tick: #b1b8c8;
+    --civic-chart-grid: #43495d;
+    --civic-chart-tooltip-bg: #1f2333;
+    --civic-chart-tooltip-border: #525a72;
+    --civic-chart-tooltip-text: #eceef2;
+  }
+
+  /* Match native date/time controls to the active application theme. */
+  .input-base:is([type="date"], [type="datetime-local"], [type="time"]) {
+    color-scheme: light;
+  }
+
+  .dark .input-base:is([type="date"], [type="datetime-local"], [type="time"]) {
+    color-scheme: dark;
+  }
+
   .dark .input-base {
-    @apply border-ink-700 bg-ink-900 text-ink-100 placeholder:text-ink-500;
+    @apply border-ink-700 bg-ink-900 text-ink-100 placeholder:text-ink-300;
   }
   .label-base {
     @apply mb-1.5 block text-sm font-medium text-ink-700;
@@ -54,8 +96,12 @@
     width: 6px;
     height: 6px;
   }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-ink-300;
+    @apply rounded-full;
+    background-color: var(--civic-scrollbar-thumb);
   }
 }
 

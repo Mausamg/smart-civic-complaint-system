@@ -12,14 +12,14 @@ interface StatCardProps {
 }
 
 const iconColors: Record<string, { bg: string; color: string }> = {
-  blue: { bg: 'bg-primary-50 dark:bg-primary-950/40', color: 'text-primary-600' },
-  green: { bg: 'bg-success-50 dark:bg-success-950/40', color: 'text-success-600' },
-  amber: { bg: 'bg-warning-50 dark:bg-warning-950/40', color: 'text-warning-600' },
-  red: { bg: 'bg-error-50 dark:bg-error-950/40', color: 'text-error-600' },
-  purple: { bg: 'bg-purple-50 dark:bg-purple-950/40', color: 'text-purple-600' },
-  teal: { bg: 'bg-accent-50 dark:bg-accent-950/40', color: 'text-accent-600' },
-  orange: { bg: 'bg-orange-50 dark:bg-orange-950/40', color: 'text-orange-600' },
-  slate: { bg: 'bg-ink-100 dark:bg-ink-800', color: 'text-ink-600' },
+  blue: { bg: 'bg-primary-50 dark:bg-primary-950/40', color: 'text-primary-600 dark:text-primary-300' },
+  green: { bg: 'bg-success-50 dark:bg-success-900/40', color: 'text-success-600 dark:text-success-300' },
+  amber: { bg: 'bg-warning-50 dark:bg-warning-900/40', color: 'text-warning-600 dark:text-warning-300' },
+  red: { bg: 'bg-error-50 dark:bg-error-900/40', color: 'text-error-600 dark:text-error-300' },
+  purple: { bg: 'bg-purple-50 dark:bg-purple-950/40', color: 'text-purple-600 dark:text-purple-300' },
+  teal: { bg: 'bg-accent-50 dark:bg-accent-900/40', color: 'text-accent-600 dark:text-accent-300' },
+  orange: { bg: 'bg-orange-50 dark:bg-orange-950/40', color: 'text-orange-600 dark:text-orange-300' },
+  slate: { bg: 'bg-ink-100 dark:bg-ink-800', color: 'text-ink-600 dark:text-ink-200' },
 };
 
 export function StatCard({ label, value, icon, iconBg = 'blue', trend, hint, className }: StatCardProps) {
@@ -28,11 +28,11 @@ export function StatCard({ label, value, icon, iconBg = 'blue', trend, hint, cla
     <div className={cn('card p-5', className)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-ink-500 dark:text-ink-400">{label}</p>
+          <p className="text-sm font-medium text-ink-500 dark:text-ink-300">{label}</p>
           <p className="mt-2 text-2xl font-bold tracking-tight text-ink-900 dark:text-ink-100">{value}</p>
-          {hint && <p className="mt-1 text-xs text-ink-400">{hint}</p>}
+          {hint && <p className="mt-1 text-xs text-ink-600 dark:text-ink-300">{hint}</p>}
           {trend && (
-            <p className={cn('mt-2 inline-flex items-center gap-1 text-xs font-medium', trend.up ? 'text-success-600' : 'text-error-600')}>
+            <p className={cn('mt-2 inline-flex items-center gap-1 text-xs font-medium', trend.up ? 'text-success-700 dark:text-success-300' : 'text-error-700 dark:text-error-300')}>
               {trend.up ? '▲' : '▼'} {trend.value}
             </p>
           )}

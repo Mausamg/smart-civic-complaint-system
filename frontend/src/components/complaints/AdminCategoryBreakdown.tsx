@@ -81,14 +81,14 @@ export function AdminCategoryBreakdown({ accessToken }: Props) {
       </h3>
 
       {loading && (
-        <p role="status" className="mt-4 text-sm text-ink-500">
+        <p role="status" className="mt-4 text-sm text-ink-600 dark:text-ink-300">
           Loading complaint categories...
         </p>
       )}
 
       {!loading && error && (
         <div role="alert" className="mt-4 space-y-3">
-          <p className="text-sm text-error-600">{error}</p>
+          <p className="text-sm text-error-700 dark:text-error-300">{error}</p>
 
           {accessToken && (
             <Button
@@ -103,7 +103,7 @@ export function AdminCategoryBreakdown({ accessToken }: Props) {
       )}
 
       {!loading && !error && chartData.length === 0 && (
-        <p className="mt-4 text-sm text-ink-500">
+        <p className="mt-4 text-sm text-ink-600 dark:text-ink-300">
           No complaint categories to display.
         </p>
       )}
@@ -140,7 +140,7 @@ export function AdminCategoryBreakdown({ accessToken }: Props) {
           </div>
 
           {chartData.length > 6 && (
-            <p className="mt-3 text-xs text-ink-500">
+            <p className="mt-3 text-xs text-ink-600 dark:text-ink-300">
               {chartData.length} categories. Scroll inside the list to view more.
             </p>
           )}

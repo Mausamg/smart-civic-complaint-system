@@ -81,19 +81,19 @@ export function StaffCategoryBreakdown({
         My complaint categories
       </h3>
 
-      <p className="mt-1 text-xs text-ink-500">
+      <p className="mt-1 text-xs text-ink-600 dark:text-ink-300">
         All complaints assigned to you, grouped by category.
       </p>
 
       {loading && (
-        <p role="status" className="mt-4 text-sm text-ink-500">
+        <p role="status" className="mt-4 text-sm text-ink-600 dark:text-ink-300">
           Loading complaint categories...
         </p>
       )}
 
       {!loading && error && (
         <div role="alert" className="mt-4 space-y-3">
-          <p className="text-sm text-error-600">
+          <p className="text-sm text-error-700 dark:text-error-300">
             {error}
           </p>
 
@@ -110,7 +110,7 @@ export function StaffCategoryBreakdown({
       )}
 
       {!loading && !error && categories.length === 0 && (
-        <p className="mt-4 rounded-xl bg-ink-50 p-4 text-center text-sm text-ink-500 dark:bg-ink-800/50">
+        <p className="mt-4 rounded-xl bg-ink-50 p-4 text-center text-sm text-ink-600 dark:text-ink-300 dark:bg-ink-800/50">
           No assigned complaints to display.
         </p>
       )}

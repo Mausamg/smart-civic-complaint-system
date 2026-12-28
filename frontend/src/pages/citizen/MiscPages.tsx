@@ -37,7 +37,7 @@ export function FeedbackPage() {
                   <StatusBadge status={c.status} size="sm" />
                 </div>
                 {c.rating ? (
-                  <div className="mt-4 rounded-xl bg-success-50 p-4 dark:bg-success-950/30">
+                  <div className="mt-4 rounded-xl bg-success-50 p-4 dark:bg-success-900/30">
                     <p className="text-xs font-semibold text-success-700 dark:text-success-300">Your feedback</p>
                     <div className="mt-1.5 flex items-center gap-2"><Rating value={c.rating} readOnly size="sm" /></div>
                     <p className="mt-2 text-sm text-ink-700 dark:text-ink-200">"{c.feedback}"</p>
@@ -135,7 +135,7 @@ export function HelpSupportPage() {
               <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-primary-600" /> support@civiclink.gov</p>
               <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary-600" /> Bagdurbar, Kathmandu</p>
             </div>
-            <p className="mt-3 rounded-lg bg-error-50 p-2 text-xs text-error-700 dark:bg-error-950/30 dark:text-error-300">For emergencies call 100 (Police), 102 (Ambulance), 101 (Fire).</p>
+            <p className="mt-3 rounded-lg bg-error-50 p-2 text-xs text-error-700 dark:bg-error-900 dark:text-error-200">For emergencies call 100 (Police), 102 (Ambulance), 101 (Fire).</p>
           </Card>
         </div>
       </div>

@@ -53,16 +53,16 @@ export function TrackPage() {
 
   return (
     <div className="container-page py-10">
-      <PageHeader title="Track Complaint" subtitle="Enter your complaint tracking ID to view its current status." breadcrumbs={[{ label: 'Track' }]} />
+      <PageHeader title="Track Complaint" subtitle="Demo only. Use a sample tracking ID below to see how tracking works." breadcrumbs={[{ label: 'Track' }]} />
 
       <Card className="mb-6 p-5">
-        <form onSubmit={(e) => { e.preventDefault(); search(); }} className="flex flex-col gap-3 sm:flex-row">
+        <form onSubmit={(e) => { e.preventDefault(); search(); }} className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_max-content] sm:items-center">
           <Input
             value={trackingId}
             onChange={(e) => setTrackingId(e.target.value)}
             placeholder="e.g. KMC-2024-001284"
             leftIcon={<Search className="h-4 w-4" />}
-            className="flex-1"
+            aria-label="Complaint tracking ID"
           />
           <Button type="submit" loading={loading}>Track Complaint</Button>
         </form>
@@ -82,7 +82,7 @@ export function TrackPage() {
         <EmptyState
           icon="Search"
           title="Enter a tracking ID"
-          description="Your tracking ID was provided when you submitted a complaint. It looks like KMC-2024-XXXXXX."
+          description="Try KMC-2024-001284 to view a sample complaint."
         />
       )}
 
