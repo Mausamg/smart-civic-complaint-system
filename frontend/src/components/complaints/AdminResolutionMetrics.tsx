@@ -72,19 +72,19 @@ export function AdminResolutionMetrics({ accessToken }: Props) {
         Resolution performance
       </h3>
 
-      <p className="mt-1 text-xs text-ink-500">
+      <p className="mt-1 text-xs text-ink-500 dark:text-ink-300">
         Overall complaint resolution statistics
       </p>
 
       {loading && (
-        <p role="status" className="mt-4 text-sm text-ink-500">
+        <p role="status" className="mt-4 text-sm text-ink-500 dark:text-ink-300">
           Loading resolution metrics...
         </p>
       )}
 
       {!loading && error && (
         <div role="alert" className="mt-4 space-y-3">
-          <p className="text-sm text-error-600">{error}</p>
+          <p className="text-sm text-error-700 dark:text-error-300">{error}</p>
 
           {accessToken && (
             <Button
@@ -101,8 +101,8 @@ export function AdminResolutionMetrics({ accessToken }: Props) {
       {!loading && !error && metrics && (
         <>
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-success-50 p-4 dark:bg-success-950/30">
-              <p className="text-xs text-ink-500 dark:text-ink-400">
+            <div className="rounded-xl bg-success-50 p-4 dark:bg-success-900/40">
+              <p className="text-xs text-ink-600 dark:text-ink-300">
                 Resolution rate
               </p>
               <p className="mt-2 text-2xl font-bold text-success-700 dark:text-success-300">
@@ -111,7 +111,7 @@ export function AdminResolutionMetrics({ accessToken }: Props) {
             </div>
 
             <div className="rounded-xl bg-primary-50 p-4 dark:bg-primary-950/30">
-              <p className="text-xs text-ink-500 dark:text-ink-400">
+              <p className="text-xs text-ink-600 dark:text-ink-300">
                 Avg. resolution time
               </p>
               <p className="mt-2 text-2xl font-bold text-primary-700 dark:text-primary-300">
@@ -120,12 +120,12 @@ export function AdminResolutionMetrics({ accessToken }: Props) {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-ink-100 pt-3 text-xs text-ink-500 dark:border-ink-800">
+          <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-ink-100 pt-3 text-xs text-ink-500 dark:text-ink-300 dark:border-ink-800">
             <span>Resolved: {metrics.resolvedComplaints}</span>
             <span>Eligible complaints: {metrics.totalComplaints}</span>
           </div>
 
-          <p className="mt-2 text-xs text-ink-400">
+          <p className="mt-2 text-xs text-ink-600 dark:text-ink-300">
             Resolution rate excludes withdrawn complaints.
           </p>
         </>
