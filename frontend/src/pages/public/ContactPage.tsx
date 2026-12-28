@@ -33,10 +33,10 @@ export function ContactPage() {
     <div className="container-page py-10">
       <PageHeader title="Contact Us" subtitle="Get in touch with the municipal office or a specific department." breadcrumbs={[{ label: 'Contact' }]} />
 
-      <div className="mb-6 rounded-2xl border border-error-200 bg-error-50 p-4 dark:border-error-900 dark:bg-error-950/30">
+      <div className="mb-6 rounded-2xl border border-error-200 bg-error-50 p-4 dark:border-error-700 dark:bg-error-900">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-error-600" />
-          <div className="text-sm text-error-800 dark:text-error-300">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-error-600 dark:text-error-200" />
+          <div className="text-sm text-error-800 dark:text-error-200">
             <p className="font-semibold">Emergency Notice</p>
             <p className="mt-0.5">This contact form and complaint system are NOT for emergencies. For Police call 100, Ambulance 102, Fire Service 101.</p>
           </div>
@@ -49,12 +49,12 @@ export function ContactPage() {
             <h2 className="text-lg font-semibold text-ink-900 dark:text-ink-100">Send us a message</h2>
             <p className="mt-1 text-sm text-ink-500">We typically respond within 2 business days.</p>
             {sent ? (
-              <div className="mt-6 rounded-xl border border-success-200 bg-success-50 p-6 text-center dark:border-success-900 dark:bg-success-950/30">
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-success-100 text-success-600">
+              <div className="mt-6 rounded-xl border border-success-200 bg-success-50 p-6 text-center dark:border-success-900 dark:bg-success-900/30">
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-success-100 text-success-600 dark:bg-success-900/60 dark:text-success-300">
                   <Send className="h-6 w-6" />
                 </div>
                 <p className="text-base font-semibold text-success-800 dark:text-success-300">Message sent successfully</p>
-                <p className="mt-1 text-sm text-success-700 dark:text-success-400">Thank you for reaching out. We will respond soon.</p>
+                <p className="mt-1 text-sm text-success-700 dark:text-success-300">Thank you for reaching out. We will respond soon.</p>
                 <Button variant="outline" className="mt-4" onClick={() => setSent(false)}>Send another</Button>
               </div>
             ) : (
