@@ -37,6 +37,7 @@
 .cl-shell a { text-decoration: none; }
 .cl-shell a:focus-visible, .cl-shell button:focus-visible { outline: 3px solid var(--cl-copper); outline-offset: 3px; }
 .cl-shell .cl-wordmark > span:first-child { background: var(--cl-ink-strong) !important; box-shadow: none; border-radius: 11px; }
+.dark .cl-shell .cl-wordmark > span:first-child { color: var(--cl-panel); }
 .cl-shell .cl-wordmark > span:last-child { color: var(--cl-ink-strong) !important; font-size: 21px; letter-spacing: -0.06em; font-weight: 750; }
 .cl-shell .cl-wordmark > span:last-child span { color: var(--cl-copper) !important; }
 .cl-shell .cl-section { padding-block: 108px; }
