@@ -1,6 +1,14 @@
 import { cn } from '@/utils/format';
 import { AlertCircle,CheckCircle2,Eye,EyeOff } from 'lucide-react';
-import { forwardRef,useState,type InputHTMLAttributes,type ReactNode,type SelectHTMLAttributes,type TextareaHTMLAttributes } from 'react';
+import { forwardRef,useId,useState,type InputHTMLAttributes,type ReactNode,type SelectHTMLAttributes,type TextareaHTMLAttributes } from 'react';
+
+function mergeDescriptionIds(...ids: (string | undefined)[]) {
+  const tokens = ids.flatMap(
+    (id) => id?.split(/\s+/).filter(Boolean) ?? [],
+  );
+
+  return [...new Set(tokens)].join(' ') || undefined;
+}
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -15,7 +23,18 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, success, hint, leftIcon, rightSlot, isPassword, className, type, id, ...props }, ref) => {
     const [show, setShow] = useState(false);
-    const inputId = id || `in-${Math.random().toString(36).slice(2, 8)}`;
+    const generatedId = useId();
+    const inputId = id || `in-${generatedId}`;
+    const errorId = `${inputId}-err`;
+    const successId = `${inputId}-success`;
+    const hintId = `${inputId}-hint`;
+
+    const describedBy = mergeDescriptionIds(
+      props['aria-describedby'],
+      error ? errorId : undefined,
+      success && !error ? successId : undefined,
+      hint && !error && !success ? hintId : undefined,
+    );
     const inputType = isPassword ? (show ? 'text' : 'password') : type;
 
     return (
@@ -27,7 +46,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
         <div className="relative">
           {leftIcon && (
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400">{leftIcon}</span>
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-600 dark:text-ink-300">{leftIcon}</span>
           )}
           <input
             ref={ref}
@@ -41,18 +60,20 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               success && 'border-success-400 focus:border-success-500 focus:ring-success-500/20',
               className
             )}
-            aria-invalid={!!error}
-            aria-describedby={error ? `${inputId}-err` : undefined}
             {...props}
+            aria-invalid={error ? true : (props['aria-invalid'] ?? false)}
+            aria-describedby={describedBy}
           />
           {isPassword && (
             <button
               type="button"
               onClick={() => setShow((s) => !s)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-600 hover:text-ink-900 dark:text-ink-300 dark:hover:text-ink-100"
               aria-label={show ? 'Hide password' : 'Show password'}
+              aria-controls={inputId}
+              disabled={props.disabled}
             >
-              {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              {show ? <EyeOff aria-hidden="true" className="h-4 w-4" /> : <Eye aria-hidden="true" className="h-4 w-4" />}
             </button>
           )}
           {rightSlot && !isPassword && (
@@ -60,16 +81,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           )}
         </div>
         {error && (
-          <p id={`${inputId}-err`} className="mt-1.5 flex items-center gap-1 text-xs text-error-600">
-            <AlertCircle className="h-3.5 w-3.5" /> {error}
+          <p id={errorId} className="mt-1.5 flex items-center gap-1 text-xs text-error-700 dark:text-error-300">
+            <AlertCircle aria-hidden="true" className="h-3.5 w-3.5" /> {error}
           </p>
         )}
         {success && !error && (
-          <p className="mt-1.5 flex items-center gap-1 text-xs text-success-600">
-            <CheckCircle2 className="h-3.5 w-3.5" /> {success}
+          <p id={successId} className="mt-1.5 flex items-center gap-1 text-xs text-success-700 dark:text-success-300">
+            <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" /> {success}
           </p>
         )}
-        {hint && !error && !success && <p className="mt-1.5 text-xs text-ink-500">{hint}</p>}
+        {hint && !error && !success && <p id={hintId} className="mt-1.5 text-xs text-ink-600 dark:text-ink-300">{hint}</p>}
       </div>
     );
   }
@@ -86,7 +107,16 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   ({ label, error, hint, options, placeholder, className, id, ...props }, ref) => {
-    const selectId = id || `sel-${Math.random().toString(36).slice(2, 8)}`;
+    const generatedId = useId();
+    const selectId = id || `sel-${generatedId}`;
+    const errorId = `${selectId}-err`;
+    const hintId = `${selectId}-hint`;
+
+    const describedBy = mergeDescriptionIds(
+      props['aria-describedby'],
+      error ? errorId : undefined,
+      hint && !error ? hintId : undefined,
+    );
     return (
       <div className="w-full">
         {label && (
@@ -100,12 +130,13 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           className={cn('input-base appearance-none bg-no-repeat pr-9', error && 'border-error-400', className)}
           style={{
             backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2367718c' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E\")",
+              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%238690a8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E\")",
             backgroundPosition: 'right 0.6rem center',
             backgroundSize: '1.1rem',
           }}
-          aria-invalid={!!error}
           {...props}
+          aria-invalid={error ? true : (props['aria-invalid'] ?? false)}
+          aria-describedby={describedBy}
         >
           {placeholder && <option value="">{placeholder}</option>}
           {options.map((o) => (
@@ -114,8 +145,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             </option>
           ))}
         </select>
-        {error && <p className="mt-1.5 flex items-center gap-1 text-xs text-error-600"><AlertCircle className="h-3.5 w-3.5" /> {error}</p>}
-        {hint && !error && <p className="mt-1.5 text-xs text-ink-500">{hint}</p>}
+        {error && <p id={errorId} className="mt-1.5 flex items-center gap-1 text-xs text-error-700 dark:text-error-300"><AlertCircle aria-hidden="true" className="h-3.5 w-3.5" /> {error}</p>}
+        {hint && !error && <p id={hintId} className="mt-1.5 text-xs text-ink-600 dark:text-ink-300">{hint}</p>}
       </div>
     );
   }
@@ -130,7 +161,16 @@ interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ label, error, hint, className, id, ...props }, ref) => {
-    const taId = id || `ta-${Math.random().toString(36).slice(2, 8)}`;
+    const generatedId = useId();
+    const taId = id || `ta-${generatedId}`;
+    const errorId = `${taId}-err`;
+    const hintId = `${taId}-hint`;
+
+    const describedBy = mergeDescriptionIds(
+      props['aria-describedby'],
+      error ? errorId : undefined,
+      hint && !error ? hintId : undefined,
+    );
     return (
       <div className="w-full">
         {label && (
@@ -142,11 +182,12 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           id={taId}
           className={cn('input-base resize-y min-h-[100px]', error && 'border-error-400', className)}
-          aria-invalid={!!error}
           {...props}
+          aria-invalid={error ? true : (props['aria-invalid'] ?? false)}
+          aria-describedby={describedBy}
         />
-        {error && <p className="mt-1.5 flex items-center gap-1 text-xs text-error-600"><AlertCircle className="h-3.5 w-3.5" /> {error}</p>}
-        {hint && !error && <p className="mt-1.5 text-xs text-ink-500">{hint}</p>}
+        {error && <p id={errorId} className="mt-1.5 flex items-center gap-1 text-xs text-error-700 dark:text-error-300"><AlertCircle aria-hidden="true" className="h-3.5 w-3.5" /> {error}</p>}
+        {hint && !error && <p id={hintId} className="mt-1.5 text-xs text-ink-600 dark:text-ink-300">{hint}</p>}
       </div>
     );
   }
@@ -166,19 +207,31 @@ export function Checkbox({
   error?: string;
   hint?: string;
 }) {
+  const checkboxId = useId();
+  const errorId = `${checkboxId}-err`;
+  const hintId = `${checkboxId}-hint`;
+
+  const describedBy = mergeDescriptionIds(
+    error ? errorId : undefined,
+    hint && !error ? hintId : undefined,
+  );
+
   return (
     <div>
       <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink-700 dark:text-ink-200">
         <input
           type="checkbox"
+          id={checkboxId}
+          aria-invalid={!!error}
+          aria-describedby={describedBy}
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
           className="mt-0.5 h-4 w-4 rounded border-ink-300 text-primary-600 focus:ring-primary-500"
         />
         <span>{label}</span>
       </label>
-      {error && <p className="mt-1 flex items-center gap-1 text-xs text-error-600"><AlertCircle className="h-3.5 w-3.5" /> {error}</p>}
-      {hint && !error && <p className="mt-1 ml-6 text-xs text-ink-500">{hint}</p>}
+      {error && <p id={errorId} className="mt-1 flex items-center gap-1 text-xs text-error-700 dark:text-error-300"><AlertCircle aria-hidden="true" className="h-3.5 w-3.5" /> {error}</p>}
+      {hint && !error && <p id={hintId} className="mt-1 ml-6 text-xs text-ink-600 dark:text-ink-300">{hint}</p>}
     </div>
   );
 }
@@ -196,9 +249,14 @@ export function RadioGroup({
   onChange: (v: string) => void;
   label?: string;
 }) {
+  const groupLabelId = useId();
+
   return (
-    <div>
-      {label && <span className="label-base">{label}</span>}
+    <div
+      role={label ? 'radiogroup' : undefined}
+      aria-labelledby={label ? groupLabelId : undefined}
+    >
+      {label && <span id={groupLabelId} className="label-base">{label}</span>}
       <div className="grid gap-2">
         {options.map((o) => (
           <label
@@ -220,7 +278,7 @@ export function RadioGroup({
             />
             <span>
               <span className="font-medium text-ink-900 dark:text-ink-100">{o.label}</span>
-              {o.description && <span className="block text-xs text-ink-500">{o.description}</span>}
+              {o.description && <span className="block text-xs text-ink-600 dark:text-ink-300">{o.description}</span>}
             </span>
           </label>
         ))}
