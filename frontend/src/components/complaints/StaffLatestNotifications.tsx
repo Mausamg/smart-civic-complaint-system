@@ -123,19 +123,19 @@ export function StaffLatestNotifications({
         Latest Notifications
       </h3>
 
-      <p className="mt-1 text-xs text-ink-500">
+      <p className="mt-1 text-xs text-ink-600 dark:text-ink-300">
         Recent notifications for your staff account.
       </p>
 
       {loading && (
-        <p role="status" className="mt-4 text-sm text-ink-500">
+        <p role="status" className="mt-4 text-sm text-ink-600 dark:text-ink-300">
           Loading notifications...
         </p>
       )}
 
       {!loading && error && (
         <div role="alert" className="mt-4 space-y-3">
-          <p className="text-sm text-error-600">
+          <p className="text-sm text-error-700 dark:text-error-300">
             {error}
           </p>
 
@@ -152,7 +152,7 @@ export function StaffLatestNotifications({
       )}
 
       {!loading && !error && notifications.length === 0 && (
-        <p className="mt-4 rounded-xl bg-ink-50 p-4 text-center text-sm text-ink-500 dark:bg-ink-800/50">
+        <p className="mt-4 rounded-xl bg-ink-50 p-4 text-center text-sm text-ink-600 dark:text-ink-300 dark:bg-ink-800/50">
           No notifications yet.
         </p>
       )}
@@ -170,7 +170,7 @@ export function StaffLatestNotifications({
                 </p>
 
                 {!notification.isRead && (
-                  <span className="shrink-0 rounded-full bg-primary-50 px-2 py-0.5 text-xs text-primary-600">
+                  <span className="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300">
                     Unread
                   </span>
                 )}
@@ -180,7 +180,7 @@ export function StaffLatestNotifications({
                 {notification.message}
               </p>
 
-              <p className="mt-2 text-xs text-ink-400">
+              <p className="mt-2 text-xs text-ink-600 dark:text-ink-300">
                 {new Date(notification.createdAtUtc).toLocaleString()}
               </p>
 
@@ -190,7 +190,7 @@ export function StaffLatestNotifications({
                     type="button"
                     disabled={checkingId !== null || !accessToken}
                     onClick={() => void handleViewComplaint(notification)}
-                    className="text-xs font-medium text-primary-600 hover:underline disabled:opacity-50"
+                    className="text-xs font-medium text-primary-700 dark:text-primary-300 hover:underline disabled:opacity-50"
                   >
                     {checkingId === notification.id
                       ? 'Checking access...'
@@ -200,7 +200,7 @@ export function StaffLatestNotifications({
                   {accessErrors[notification.id] && (
                     <p
                       role="alert"
-                      className="mt-2 text-xs text-error-600"
+                      className="mt-2 text-xs text-error-700 dark:text-error-300"
                     >
                       {accessErrors[notification.id]}
                     </p>

@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  LiveComplaintCategoryBadge,
+  LiveComplaintPriorityBadge,
+  LiveComplaintStatusBadge,
+} from '@/components/complaints/LiveComplaintCard';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -11,10 +16,6 @@ import {
 
 interface Props {
   accessToken: string | null;
-}
-
-function readableStatus(value: string): string {
-  return value.replace(/([a-z])([A-Z])/g, '$1 $2');
 }
 
 export function StaffRecentComplaints({ accessToken }: Props) {
@@ -73,20 +74,20 @@ export function StaffRecentComplaints({ accessToken }: Props) {
         Recent complaints
       </h3>
 
-      <p className="mt-1 text-xs text-ink-500">
+      <p className="mt-1 text-xs text-ink-600 dark:text-ink-300">
         Recently submitted complaints assigned to you.
       </p>
 
       <div className="mt-4 space-y-3">
         {loading && (
-          <p role="status" className="text-sm text-ink-500">
+          <p role="status" className="text-sm text-ink-600 dark:text-ink-300">
             Loading recent complaints...
           </p>
         )}
 
         {!loading && error && (
           <div role="alert" className="space-y-3">
-            <p className="text-sm text-error-600">{error}</p>
+            <p className="text-sm text-error-700 dark:text-error-300">{error}</p>
 
             {accessToken && (
               <Button
@@ -101,7 +102,7 @@ export function StaffRecentComplaints({ accessToken }: Props) {
         )}
 
         {!loading && !error && complaints.length === 0 && (
-          <p className="rounded-xl bg-ink-50 p-4 text-center text-sm text-ink-500 dark:bg-ink-800/50">
+          <p className="rounded-xl bg-ink-50 p-4 text-center text-sm text-ink-600 dark:text-ink-300 dark:bg-ink-800/50">
             No recent complaints assigned to you.
           </p>
         )}
@@ -118,16 +119,15 @@ export function StaffRecentComplaints({ accessToken }: Props) {
                   {complaint.title}
                 </p>
 
-                <span className="text-xs font-medium text-primary-600">
-                  {readableStatus(complaint.status)}
-                </span>
+                <LiveComplaintStatusBadge status={complaint.status} />
               </div>
 
-              <p className="mt-2 text-xs text-ink-500">
-                {complaint.category} · {complaint.priority} priority
-              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <LiveComplaintCategoryBadge category={complaint.category} />
+                <LiveComplaintPriorityBadge priority={complaint.priority} />
+              </div>
 
-              <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-ink-500">
+              <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-ink-600 dark:text-ink-300">
                 <span>{complaint.location}</span>
 
                 <time dateTime={complaint.createdAt}>

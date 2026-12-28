@@ -157,7 +157,7 @@ export function LiveComplaintSummary({
       {!compact && (
         <span
           title={complaint.id}
-          className="block text-xs font-medium text-ink-400"
+          className="block text-xs font-medium text-ink-600 dark:text-ink-300"
         >
           ID: {complaint.id.slice(0, 8)}
         </span>
@@ -173,7 +173,7 @@ export function LiveComplaintSummary({
       </span>
 
       {!compact && complaint.description && (
-        <span className="block line-clamp-2 break-words text-xs text-ink-500">
+        <span className="block line-clamp-2 break-words text-xs text-ink-600 dark:text-ink-300">
           {complaint.description}
         </span>
       )}
@@ -182,7 +182,7 @@ export function LiveComplaintSummary({
         <span className="flex items-start gap-2">
           <MapPin
             aria-hidden="true"
-            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400"
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-600 dark:text-ink-300"
           />
 
           <span className="min-w-0 break-words">
@@ -195,7 +195,7 @@ export function LiveComplaintSummary({
           <span className="flex items-center gap-2">
             <Clock
               aria-hidden="true"
-              className="h-3.5 w-3.5 shrink-0 text-ink-400"
+              className="h-3.5 w-3.5 shrink-0 text-ink-600 dark:text-ink-300"
             />
 
             <span>
@@ -208,7 +208,7 @@ export function LiveComplaintSummary({
           <span className="flex items-start gap-2">
             <Building2
               aria-hidden="true"
-              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400"
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-600 dark:text-ink-300"
             />
 
             <span className="min-w-0 break-words">
@@ -228,7 +228,7 @@ export function LiveComplaintSummary({
           <span className="flex items-center gap-2">
             <Users
               aria-hidden="true"
-              className="h-3.5 w-3.5 shrink-0 text-ink-400"
+              className="h-3.5 w-3.5 shrink-0 text-ink-600 dark:text-ink-300"
             />
 
             <span>
@@ -319,7 +319,7 @@ export function LiveComplaintCard(
           />
 
           {props.locationUnavailable && (
-            <span className="mt-2 block text-xs text-ink-500">
+            <span className="mt-2 block text-xs text-ink-600 dark:text-ink-300">
               No valid map location available.
             </span>
           )}
@@ -353,7 +353,7 @@ export function LiveComplaintCard(
           <LiveComplaintSummary complaint={complaint} />
 
           {lastUpdate && (
-            <p className="mt-3 text-[11px] text-ink-400">
+            <p className="mt-3 text-[11px] text-ink-600 dark:text-ink-300">
               Updated {timeAgo(lastUpdate)}
             </p>
           )}
