@@ -169,12 +169,12 @@ export function AdminNotificationsPage() {
       />
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <label className="flex items-center gap-2 text-sm text-ink-600">
+        <label className="flex items-center gap-2 text-sm text-ink-600 dark:text-ink-300">
           <span>Show</span>
           <select
             value={filter}
             onChange={(event) => setFilter(event.target.value as Filter)}
-            className="rounded-lg border border-ink-200 bg-white px-3 py-2 text-ink-700"
+            className="rounded-lg border border-ink-200 bg-white px-3 py-2 text-ink-700 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-100 dark:[color-scheme:dark]"
           >
             <option value="all">All notifications</option>
             <option value="unread">Unread</option>
@@ -194,18 +194,18 @@ export function AdminNotificationsPage() {
       </div>
 
       {actionError && (
-        <p role="alert" className="mb-4 text-sm text-error-600">
+        <p role="alert" className="mb-4 text-sm text-error-700 dark:text-error-300">
           {actionError}
         </p>
       )}
 
       {loading ? (
-        <p role="status" className="py-8 text-center text-ink-500">
+        <p role="status" className="py-8 text-center text-ink-600 dark:text-ink-300">
           Loading notifications...
         </p>
       ) : error ? (
-        <div role="alert" className="rounded-xl border border-ink-200 p-5">
-          <p className="mb-3 text-sm text-error-600">{error}</p>
+        <div role="alert" className="rounded-xl border border-ink-200 p-5 dark:border-ink-700">
+          <p className="mb-3 text-sm text-error-700 dark:text-error-300">{error}</p>
           <button
             type="button"
             onClick={() => setRetryCount((count) => count + 1)}
@@ -215,9 +215,9 @@ export function AdminNotificationsPage() {
           </button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-ink-200 p-8 text-center">
-          <Bell className="mx-auto mb-3 h-8 w-8 text-ink-400" />
-          <p className="font-medium text-ink-700">
+        <div className="rounded-xl border border-ink-200 p-8 text-center dark:border-ink-700">
+          <Bell className="mx-auto mb-3 h-8 w-8 text-ink-600 dark:text-ink-300" />
+          <p className="font-medium text-ink-700 dark:text-ink-200">
             No notifications to display.
           </p>
         </div>
@@ -236,12 +236,12 @@ export function AdminNotificationsPage() {
                       {item.message}
                     </p>
 
-                    <p className="mt-2 text-xs text-ink-400">
+                    <p className="mt-2 text-xs text-ink-600 dark:text-ink-300">
                       {new Date(item.createdAtUtc).toLocaleString()}
                     </p>
                   </div>
 
-                  <span className="shrink-0 text-xs font-medium text-primary-600">
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${item.isRead ? 'bg-ink-100 text-ink-700 dark:bg-ink-800 dark:text-ink-200' : 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300'}`}>
                     {item.isRead ? 'Read' : 'Unread'}
                   </span>
                 </div>
@@ -252,7 +252,7 @@ export function AdminNotificationsPage() {
                       type="button"
                       disabled={busyId !== null || markingAll}
                       onClick={() => void handleViewComplaint(item)}
-                      className="text-xs font-medium text-primary-600 hover:underline disabled:opacity-50"
+                      className="text-xs font-medium text-primary-700 dark:text-primary-300 hover:underline disabled:opacity-50"
                     >
                       {busyId === item.id
                         ? 'Please wait...'
@@ -265,7 +265,7 @@ export function AdminNotificationsPage() {
                       type="button"
                       disabled={busyId !== null || markingAll}
                       onClick={() => void handleMarkRead(item.id)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-ink-600 hover:text-primary-600 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-ink-600 dark:text-ink-300 hover:text-primary-700 dark:hover:text-primary-300 disabled:opacity-50"
                     >
                       <Check className="h-3.5 w-3.5" />
                       Mark as read
@@ -274,7 +274,7 @@ export function AdminNotificationsPage() {
                 </div>
 
                 {itemErrors[item.id] && (
-                  <p role="alert" className="mt-3 text-xs text-error-600">
+                  <p role="alert" className="mt-3 text-xs text-error-700 dark:text-error-300">
                     {itemErrors[item.id]}
                   </p>
                 )}
