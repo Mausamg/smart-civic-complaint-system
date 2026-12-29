@@ -16,6 +16,10 @@ public static class IdentitySeeder
             serviceProvider.GetRequiredService<
                 UserManager<ApplicationUser>>();
 
+        var configuration =
+            serviceProvider.GetRequiredService<
+                IConfiguration>();
+
         string[] roles =
         [
             AppRoles.Citizen,
@@ -25,51 +29,91 @@ public static class IdentitySeeder
 
         foreach (var roleName in roles)
         {
-            if (!await roleManager.RoleExistsAsync(roleName))
+            if (await roleManager.RoleExistsAsync(
+                    roleName))
             {
-                var result = await roleManager.CreateAsync(
-                    new IdentityRole<Guid>(roleName));
+                continue;
+            }
 
-                if (!result.Succeeded)
-                {
-                    var errors = string.Join(
+            var roleResult =
+                await roleManager.CreateAsync(
+                    new IdentityRole<Guid>(
+                        roleName));
+
+            if (!roleResult.Succeeded)
+            {
+                var errors =
+                    string.Join(
                         ", ",
-                        result.Errors.Select(error =>
-                            error.Description));
+                        roleResult.Errors.Select(
+                            error =>
+                                error.Description));
 
-                    throw new InvalidOperationException(
-                        $"Failed to create role '{roleName}': {errors}");
-                }
+                throw new InvalidOperationException(
+                    $"Failed to create role '{roleName}': {errors}");
             }
         }
 
-        
-        var adminEmail = "mausamshrestha1200@gmail.com";
+        var adminEmail =
+            configuration["SeedAdmin:Email"];
+
+        if (string.IsNullOrWhiteSpace(adminEmail))
+        {
+            throw new InvalidOperationException(
+                "Seed admin email is not configured.");
+        }
+
+        adminEmail = adminEmail.Trim();
 
         var admin =
-            await userManager.FindByEmailAsync(adminEmail);
+            await userManager.FindByEmailAsync(
+                adminEmail);
+
+        // Never promote an existing non-admin account.
+        if (admin is not null &&
+            !await userManager.IsInRoleAsync(
+                admin, AppRoles.Admin))
+        {
+            throw new InvalidOperationException(
+                "Configured seed admin email belongs to an existing non-admin account.");
+        }
 
         if (admin is null)
         {
-            admin = new ApplicationUser
-            {
-                FirstName = "System",
-                LastName = "Admin",
-                Email = adminEmail,
-                UserName = adminEmail,
-                EmailConfirmed = true
-            };
+            var adminPassword =
+                configuration["SeedAdmin:Password"];
 
-            var result = await userManager.CreateAsync(
-                admin,
-                "Admin@12345");
-
-            if (!result.Succeeded)
+            if (string.IsNullOrWhiteSpace(
+                    adminPassword))
             {
-                var errors = string.Join(
-                    ", ",
-                    result.Errors.Select(error =>
-                        error.Description));
+                throw new InvalidOperationException(
+                    "Seed admin password is not configured.");
+            }
+
+            admin =
+                new ApplicationUser
+                {
+                    FirstName = "System",
+                    LastName = "Admin",
+                    Email = adminEmail,
+                    UserName = adminEmail,
+                    EmailConfirmed = true,
+                    IsActive = true
+                };
+
+            var createResult =
+                await userManager.CreateAsync(
+                    admin,
+                    adminPassword);
+
+            if (!createResult.Succeeded)
+            {
+                var errors =
+                    string.Join(
+                        ", ",
+                        createResult.Errors.Select(
+                            error =>
+                                error.Description));
 
                 throw new InvalidOperationException(
                     $"Failed to create admin user: {errors}");
@@ -87,67 +131,17 @@ public static class IdentitySeeder
 
             if (!roleResult.Succeeded)
             {
-                var errors = string.Join(
-                    ", ",
-                    roleResult.Errors.Select(error =>
-                        error.Description));
+                var errors =
+                    string.Join(
+                        ", ",
+                        roleResult.Errors.Select(
+                            error =>
+                                error.Description));
 
                 throw new InvalidOperationException(
                     $"Failed to assign Admin role: {errors}");
-            }
-        }
-        
-        
-        var staffEmail = "staff@civic.local";
-
-        var staff = await userManager.FindByEmailAsync(staffEmail);
-
-        if (staff is null)
-        {
-            staff = new ApplicationUser
-            {
-                FirstName = "Civic",
-                LastName = "Staff",
-                Email = staffEmail,
-                UserName = staffEmail,
-                EmailConfirmed = true
-            };
-
-            var result = await userManager.CreateAsync(
-                staff,
-                "Staff@12345");
-
-            if (!result.Succeeded)
-            {
-                var errors = string.Join(
-                    ", ",
-                    result.Errors.Select(error =>
-                        error.Description));
-
-                throw new InvalidOperationException(
-                    $"Failed to create staff user: {errors}");
-            }
-        }
-
-        if (!await userManager.IsInRoleAsync(
-                staff,
-                AppRoles.Staff))
-        {
-            var roleResult = await userManager.AddToRoleAsync(
-                staff,
-                AppRoles.Staff);
-
-            if (!roleResult.Succeeded)
-            {
-                var errors = string.Join(
-                    ", ",
-                    roleResult.Errors.Select(error =>
-                        error.Description));
-
-                throw new InvalidOperationException(
-                    $"Failed to assign Staff role: {errors}");
+                
             }
         }
     }
-    
 }

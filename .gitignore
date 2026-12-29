@@ -1,0 +1,5 @@
+Api/src/CivicComplaintSystem.Api/wwwroot/uploads/
+
+# .NET build outputs
+**/bin/
+**/obj/

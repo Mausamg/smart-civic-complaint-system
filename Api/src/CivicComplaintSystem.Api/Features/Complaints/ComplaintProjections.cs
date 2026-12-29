@@ -14,10 +14,26 @@ public static class ComplaintProjections
                 Description = c.Description,
                 Category = c.Category,
                 Location = c.Location,
+                DepartmentId = c.DepartmentId,
+                DepartmentName = c.Department == null
+                    ? null
+                    : c.Department.Name,
+
+                Subcategory = c.Subcategory,
+                ObservedAt = c.ObservedAt,
+                AffectedPeopleRange = c.AffectedPeopleRange,
+                IsActive = c.IsActive,
+                IsPublicMapOptedIn = c.IsPublicMapOptedIn,
+                IsPublicMapApproved = c.IsPublicMapApproved,
+
+                Municipality = c.Municipality,
+                Ward = c.Ward,
+                Latitude = c.Latitude,
+                Longitude = c.Longitude,
 
                 Status =
                     c.Status.ToString(),
-                
+
                 Priority =
                     c.Priority.ToString(),
 

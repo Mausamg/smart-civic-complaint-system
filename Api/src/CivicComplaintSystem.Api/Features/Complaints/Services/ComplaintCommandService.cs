@@ -6,18 +6,62 @@ namespace CivicComplaintSystem.Api.Features.Complaints.Services;
 public sealed class ComplaintCommandService(
     AppDbContext context)
 {
+    private async Task<Guid?> ResolveDepartmentIdAsync(
+        string category,
+        CancellationToken cancellationToken)
+    {
+        var categoryKey = category
+            .Trim()
+            .ToLowerInvariant();
+
+        var matchingDepartmentIds =
+            await context.DepartmentCategories
+                .AsNoTracking()
+                .Where(mapping =>
+                    mapping.CategoryKey == categoryKey &&
+                    mapping.Department.IsActive)
+                .Select(mapping => mapping.DepartmentId)
+                .Distinct()
+                .Take(2)
+                .ToListAsync(cancellationToken);
+
+        // Exactly one active department must match.
+        // No match or multiple matches means unassigned.
+        return matchingDepartmentIds.Count == 1
+            ? matchingDepartmentIds[0]
+            : null;
+    }
+
     public async Task<Complaint> CreateAsync(
         Guid userId,
         CreateComplaintRequest request,
         CancellationToken cancellationToken = default)
     {
+        var departmentId = await ResolveDepartmentIdAsync(
+            request.Category,
+            cancellationToken);
+
         var complaint = new Complaint
         {
             Id = Guid.NewGuid(),
+
             Title = request.Title.Trim(),
             Description = request.Description.Trim(),
             Category = request.Category.Trim(),
+            DepartmentId = departmentId,
             Location = request.Location.Trim(),
+
+            Subcategory = request.Subcategory?.Trim(),
+            ObservedAt = request.ObservedAt?.UtcDateTime,
+            AffectedPeopleRange = request.AffectedPeopleRange?.Trim(),
+            IsActive = request.IsActive,
+            IsPublicMapOptedIn = request.IsPublicMapOptedIn,
+
+            Municipality = request.Municipality?.Trim(),
+            Ward = request.Ward?.Trim(),
+            Latitude = request.Latitude,
+            Longitude = request.Longitude,
+
             Status = ComplaintStatus.Submitted,
             CreatedAt = DateTime.UtcNow,
             SubmittedByUserId = userId
@@ -29,6 +73,84 @@ public sealed class ComplaintCommandService(
             cancellationToken);
 
         return complaint;
+    }
+
+
+    public async Task UpdateAsync(
+        Complaint complaint,
+        UpdateComplaintRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (request.Title is not null)
+            complaint.Title = request.Title.Trim();
+
+        if (request.Description is not null)
+            complaint.Description = request.Description.Trim();
+
+        if (request.Category is not null)
+        {
+            var newCategory = request.Category.Trim();
+
+            // Preserve the existing department if the
+            // category has not materially changed.
+            if (!string.Equals(
+                complaint.Category.Trim(),
+                newCategory,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                complaint.DepartmentId =
+                    await ResolveDepartmentIdAsync(
+                        newCategory,
+                        cancellationToken);
+            }
+
+            complaint.Category = newCategory;
+        }
+
+        if (request.Location is not null)
+            complaint.Location = request.Location.Trim();
+
+        complaint.UpdatedAt = DateTime.UtcNow;
+
+        await context.SaveChangesAsync(
+            cancellationToken);
+    }
+
+
+    public async Task WithdrawAsync(
+        Complaint complaint,
+        Guid changedByUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var oldStatus =
+            complaint.Status;
+
+        var now =
+            DateTime.UtcNow;
+
+        complaint.Status =
+            ComplaintStatus.Withdrawn;
+
+        complaint.UpdatedAt =
+            now;
+
+        var history =
+            new ComplaintStatusHistory
+            {
+                Id = Guid.NewGuid(),
+                ComplaintId = complaint.Id,
+                OldStatus = oldStatus,
+                NewStatus = ComplaintStatus.Withdrawn,
+                ChangedByUserId = changedByUserId,
+                ChangedAtUtc = now,
+                Note = "Complaint withdrawn by citizen."
+            };
+
+        context.ComplaintStatusHistories.Add(
+            history);
+
+        await context.SaveChangesAsync(
+            cancellationToken);
     }
 
 
@@ -59,7 +181,8 @@ public sealed class ComplaintCommandService(
         Complaint complaint,
         ComplaintStatus newStatus,
         Guid changedByUserId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? note = null)
     {
         var oldStatus = complaint.Status;
         var now = DateTime.UtcNow;
@@ -75,7 +198,7 @@ public sealed class ComplaintCommandService(
             NewStatus = newStatus,
             ChangedByUserId = changedByUserId,
             ChangedAtUtc = now,
-            Note = null
+            Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim()
         };
 
         context.ComplaintStatusHistories.Add(
@@ -166,8 +289,8 @@ public sealed class ComplaintCommandService(
         await context.SaveChangesAsync(
             cancellationToken);
     }
-    
-    
+
+
     public async Task<ComplaintComment> AddCommentAsync(
         Guid complaintId,
         Guid userId,
@@ -189,6 +312,4 @@ public sealed class ComplaintCommandService(
 
         return comment;
     }
-    
-    
 }

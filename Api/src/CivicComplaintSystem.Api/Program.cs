@@ -1,13 +1,19 @@
+using System.Threading.RateLimiting;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
 using CivicComplaintSystem.Api.Data;
 using CivicComplaintSystem.Api.Features.Auth;
 using CivicComplaintSystem.Api.Features.Complaints.Attachments;
 using CivicComplaintSystem.Api.Features.Complaints.Services;
+using CivicComplaintSystem.Api.Features.Dashboard;
+using CivicComplaintSystem.Api.Features.Departments;
 using CivicComplaintSystem.Api.Features.Notifications;
 using CivicComplaintSystem.Api.Features.Users;
+using CivicComplaintSystem.Api.Features.Users.Staff;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -24,11 +30,38 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddProblemDetails();
+builder.Services.AddHttpClient("Geoapify", client => { client.Timeout = TimeSpan.FromSeconds(10); });
+
+builder.Services.AddMemoryCache();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode =
+        StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("location-search", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey:
+                httpContext.User.FindFirstValue(
+                    ClaimTypes.NameIdentifier)
+                ?? httpContext.Connection.RemoteIpAddress?.ToString()
+                ?? "anonymous",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 2,
+                Window = TimeSpan.FromSeconds(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+});
 builder.Services.AddScoped<ComplaintQueryService>();
 builder.Services.AddScoped<ComplaintCommandService>();
 builder.Services.AddScoped<ComplaintAccessService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<ComplaintAttachmentService>();
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<StaffService>();
+builder.Services.AddScoped<DepartmentService>();
+builder.Services.AddScoped<StaffPerformanceService>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
@@ -73,11 +106,60 @@ builder.Services
 
                 ValidateLifetime = true
             };
+
+        options.Events =
+            new JwtBearerEvents
+            {
+                OnTokenValidated =
+                    async context =>
+                    {
+                        var userId =
+                            context.Principal?
+                                .FindFirstValue(
+                                    ClaimTypes.NameIdentifier);
+
+                        if (string.IsNullOrWhiteSpace(userId))
+                        {
+                            context.Fail(
+                                "Invalid user identity.");
+
+                            return;
+                        }
+
+                        var userManager =
+                            context.HttpContext
+                                .RequestServices
+                                .GetRequiredService<
+                                    UserManager<ApplicationUser>>();
+
+                        var user =
+                            await userManager.FindByIdAsync(
+                                userId);
+
+                        if (user is null ||
+                            !user.IsActive)
+                            context.Fail(
+                                "User account is invalid or inactive.");
+                    }
+            };
     });
 
 builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<JwtTokenService>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        policy
+            .WithOrigins(
+                "http://localhost:5173",
+                "http://127.0.0.1:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
 
@@ -93,18 +175,24 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseExceptionHandler();
+
 app.UseHttpsRedirection();
 
+app.UseRouting();
+
+app.UseCors("Frontend");
+
 app.UseAuthentication();
+
+app.UseRateLimiter();
+
 app.UseAuthorization();
 
 app.MapControllers();
 
-app.UseExceptionHandler();
-
-using (var scope = app.Services.CreateScope())
-{
-    await IdentitySeeder.SeedIdentity(scope.ServiceProvider);
-}
-
 app.Run();
+
+public partial class Program
+{
+}

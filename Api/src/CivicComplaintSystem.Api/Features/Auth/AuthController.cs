@@ -10,7 +10,8 @@ namespace CivicComplaintSystem.Api.Features.Auth;
 [Route("api/auth")]
 public sealed class AuthController(
     UserManager<ApplicationUser> userManager,
-    JwtTokenService jwtTokenService)
+    JwtTokenService jwtTokenService,
+    IConfiguration configuration)
     : ControllerBase
 {
     [HttpPost("register")]
@@ -21,6 +22,22 @@ public sealed class AuthController(
         RegisterRequest request)
     {
         var email = request.Email.Trim();
+
+        // Prevent public registration with the reserved admin email.
+        var adminEmail =
+            configuration["SeedAdmin:Email"]?.Trim();
+
+        if (!string.IsNullOrWhiteSpace(adminEmail) &&
+            string.Equals(
+                email,
+                adminEmail,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return Conflict(new
+            {
+                message = "This email is not available for registration."
+            });
+        }
 
         var existingUser =
             await userManager.FindByEmailAsync(email);
@@ -87,8 +104,10 @@ public sealed class AuthController(
             });
     }
 
+
     [HttpPost("login")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login(
         LoginRequest request)
@@ -106,14 +125,6 @@ public sealed class AuthController(
             });
         }
 
-        if (!user.IsActive)
-        {
-            return Unauthorized(new
-            {
-                message = "This account is inactive."
-            });
-        }
-
         var passwordIsValid =
             await userManager.CheckPasswordAsync(
                 user,
@@ -124,6 +135,14 @@ public sealed class AuthController(
             return Unauthorized(new
             {
                 message = "Invalid email or password."
+            });
+        }
+
+        if (!user.IsActive)
+        {
+            return Unauthorized(new
+            {
+                message = "This account is inactive."
             });
         }
 
@@ -149,8 +168,11 @@ public sealed class AuthController(
         });
     }
 
+
     [Authorize]
     [HttpGet("me")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public IActionResult Me()
     {
         var userId = User.FindFirstValue(
