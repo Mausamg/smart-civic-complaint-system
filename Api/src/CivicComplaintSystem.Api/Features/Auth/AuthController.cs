@@ -12,9 +12,26 @@ namespace CivicComplaintSystem.Api.Features.Auth;
 public sealed class AuthController(
     UserManager<ApplicationUser> userManager,
     JwtTokenService jwtTokenService,
-    IConfiguration configuration)
+    IConfiguration configuration, AccountMail? mail = null)
     : ControllerBase
 {
+    [AllowAnonymous, HttpPost("forgot-password"), EnableRateLimiting("account-mail")]
+    public IActionResult ForgotPassword(AccountMailRequest request) =>
+        RequestEmail(request, reset: true);
+
+    [AllowAnonymous, HttpPost("resend-verification"), EnableRateLimiting("account-mail")]
+    public IActionResult ResendVerification(AccountMailRequest request) =>
+        RequestEmail(request, reset: false);
+
+    private IActionResult RequestEmail(AccountMailRequest request, bool reset)
+    {
+        if (mail?.Queue(request.Email, reset) != true)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable);
+
+        return Accepted(new { message = "If the account is eligible, an email will be sent." });
+    }
+
+    [EnableRateLimiting("account-mail")]
     [HttpPost("register")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -92,6 +109,8 @@ public sealed class AuthController(
 
             return ValidationProblem(ModelState);
         }
+
+        mail?.Queue(email, reset: false);
 
         return StatusCode(
             StatusCodes.Status201Created,

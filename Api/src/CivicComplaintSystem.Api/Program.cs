@@ -39,6 +39,14 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode =
         StatusCodes.Status429TooManyRequests;
 
+    options.AddPolicy("account-mail", ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5, Window = TimeSpan.FromMinutes(1), QueueLimit = 0
+            }));
+
     options.AddPolicy("recovery-links", ctx =>
         RateLimitPartition.GetFixedWindowLimiter(
             ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -189,6 +197,12 @@ builder.Services.AddCors(options =>
 
 if (builder.Environment.IsDevelopment())
     builder.Services.AddTransient<IEmailService, MailpitEmailService>();
+
+if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddSingleton<AccountMail>();
+    builder.Services.AddHostedService<AccountMail>(sp => sp.GetRequiredService<AccountMail>());
+}
 
 var app = builder.Build();
 

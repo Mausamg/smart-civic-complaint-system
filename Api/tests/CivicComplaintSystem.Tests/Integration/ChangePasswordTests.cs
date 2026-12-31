@@ -1,4 +1,8 @@
 using System.Net;
+using System.Threading.Channels;
+using CivicComplaintSystem.Api.Services.Email;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.WebUtilities;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -14,6 +18,63 @@ namespace CivicComplaintSystem.Tests.Integration;
 
 public sealed class ChangePasswordTests : IAsyncLifetime
 {
+    private sealed class Inbox : IEmailService
+    {
+        public readonly Channel<(string To, string Body)> Messages =
+            Channel.CreateUnbounded<(string, string)>();
+
+        public Task SendAsync(string recipient, string subject, string body,
+            CancellationToken cancellationToken = default) =>
+            Messages.Writer.WriteAsync((recipient, body), cancellationToken).AsTask();
+    }
+
+    [Fact]
+    public async Task AccountEmailsUseGenericResponsesAndWorkingLinks()
+    {
+        var inbox = new Inbox();
+        using var api = factory.WithWebHostBuilder(b => b.ConfigureServices(s =>
+            s.AddSingleton<IEmailService>(inbox)));
+        using var http = api.CreateClient(new WebApplicationFactoryClientOptions
+            { BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false });
+        var email = await CreateUser(Password());
+
+        async Task<string> Request(string action, string address)
+        {
+            using var r = await http.PostAsJsonAsync("/api/auth/" + action, new { email = address });
+            Assert.Equal(HttpStatusCode.Accepted, r.StatusCode);
+            return await r.Content.ReadAsStringAsync();
+        }
+
+        async Task<(Guid Id, string Token)> Read(string page)
+        {
+            var item = await inbox.Messages.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.Equal(email, item.To);
+            var link = new Uri(item.Body.Split('\n')[2]);
+            Assert.Equal("http://127.0.0.1:5173/" + page, link.GetLeftPart(UriPartial.Path));
+            Assert.Empty(link.Query);
+            var data = QueryHelpers.ParseQuery(link.Fragment[1..]);
+            return (Guid.Parse(data["userId"].ToString()), data["token"].ToString());
+        }
+
+        var generic = await Request("forgot-password", $"{Guid.NewGuid():N}@example.invalid");
+        Assert.Equal(generic, await Request("forgot-password", email));
+        Assert.Equal(generic, await Request("resend-verification", email));
+        Assert.Equal(generic, await Request("resend-verification", email));
+        var verify = await Read("verify-email");
+        using var confirmed = await http.PostAsJsonAsync("/api/auth/confirm-email",
+            new { userId = verify.Id, token = verify.Token });
+        Assert.Equal(HttpStatusCode.OK, confirmed.StatusCode);
+        Assert.Equal(generic, await Request("forgot-password", email));
+        var reset = await Read("reset-password");
+        var next = Password();
+        using var result = await http.PostAsJsonAsync("/api/auth/reset-password",
+            new { userId = reset.Id, token = reset.Token, newPassword = next });
+        Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+        await Login(email, next);
+        using var limited = await http.PostAsJsonAsync("/api/auth/forgot-password", new { email });
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+    }
+
     private const string Endpoint = "/api/auth/change-password";
     private readonly TestApiFactory factory = new();
     private readonly List<Guid> createdUsers = [];
