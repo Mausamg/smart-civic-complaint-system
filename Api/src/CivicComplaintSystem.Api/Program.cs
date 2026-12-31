@@ -38,6 +38,17 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode =
         StatusCodes.Status429TooManyRequests;
 
+    options.AddPolicy("change-password", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+
     options.AddPolicy("location-search", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             partitionKey:
@@ -136,10 +147,11 @@ builder.Services
                             await userManager.FindByIdAsync(
                                 userId);
 
-                        if (user is null ||
-                            !user.IsActive)
-                            context.Fail(
-                                "User account is invalid or inactive.");
+                        if (user is null || !user.IsActive ||
+                            !JwtTokenService.IsCurrentSession(context.Principal, user))
+                        {
+                            context.Fail("This session is no longer valid.");
+                        }
                     }
             };
     });

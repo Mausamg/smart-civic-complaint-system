@@ -131,10 +131,27 @@ export async function getCurrentUser(
         error.status === 401
     ) {
       throw new Error(
-          'Your session has expired. Please sign in again.'
+          'Your session has expired. Please sign in again.',
+          { cause: error }
       );
     }
 
     throw error;
+  }
+}
+
+export async function changePassword(
+  accessToken: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  const result = await apiRequest<{ passwordChanged: boolean }>('/api/auth/change-password', {
+    method: 'POST',
+    token: accessToken,
+    json: { currentPassword, newPassword },
+    redirect: 'error',
+  });
+  if (result?.passwordChanged !== true) {
+    throw new Error('The server did not confirm the password change.');
   }
 }

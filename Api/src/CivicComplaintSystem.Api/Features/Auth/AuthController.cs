@@ -1,6 +1,7 @@
 using CivicComplaintSystem.Api.Features.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 
@@ -168,6 +169,39 @@ public sealed class AuthController(
         });
     }
 
+
+    [Authorize]
+    [HttpPost("change-password")]
+    [EnableRateLimiting("change-password")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user is null || !user.IsActive)
+            return Unauthorized();
+
+        if (request.CurrentPassword == request.NewPassword)
+            return BadRequest(new { message = "Choose a different new password." });
+
+        var result = await userManager.ChangePasswordAsync(
+            user, request.CurrentPassword, request.NewPassword);
+
+        if (result.Succeeded)
+            return Ok(new { passwordChanged = true });
+
+        foreach (var error in result.Errors)
+        {
+            if (error.Code == nameof(IdentityErrorDescriber.PasswordMismatch))
+                return BadRequest(new { message = "The current password is incorrect." });
+
+            ModelState.AddModelError(error.Code, error.Description);
+        }
+
+        return ValidationProblem(ModelState);
+    }
 
     [Authorize]
     [HttpGet("me")]

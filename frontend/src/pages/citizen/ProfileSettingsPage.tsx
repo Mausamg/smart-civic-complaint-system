@@ -1,3 +1,4 @@
+import { ChangePasswordForm } from '@/components/auth/ChangePasswordForm';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -38,7 +39,8 @@ export function ProfileSettingsPage({ linkPrefix = '/citizen' }: { linkPrefix?: 
       icon: <Lock className="h-4 w-4" />,
       content: (
         <div className="space-y-5">
-          <p>Password changes and two-factor setup are currently unavailable.</p>
+          <ChangePasswordForm />
+          <hr className="border-ink-200 dark:border-ink-700" />
           <p>Signing out here leaves other tabs and devices signed in.</p>
           <Button type="button" variant="outline" onClick={logout}>Sign out of this tab</Button>
         </div>

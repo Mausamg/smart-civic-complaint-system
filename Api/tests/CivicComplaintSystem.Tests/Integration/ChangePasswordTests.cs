@@ -1,0 +1,165 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using CivicComplaintSystem.Api.Data;
+using CivicComplaintSystem.Api.Features.Users;
+using CivicComplaintSystem.Tests.Infrastructure;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CivicComplaintSystem.Tests.Integration;
+
+public sealed class ChangePasswordTests : IAsyncLifetime
+{
+    private const string Endpoint = "/api/auth/change-password";
+    private readonly TestApiFactory factory = new();
+    private readonly List<Guid> createdUsers = [];
+    private HttpClient client = null!;
+
+    public async Task InitializeAsync()
+    {
+        await using var db = new AppDbContext(PostgresTestDb.CreateOptions());
+        await db.Database.MigrateAsync();
+        client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false
+        });
+    }
+
+    public async Task DisposeAsync()
+    {
+        try
+        {
+            if (createdUsers.Count > 0)
+            {
+                using var scope = factory.Services.CreateScope();
+                var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+                foreach (var id in createdUsers)
+                {
+                    var user = await users.FindByIdAsync(id.ToString());
+                    if (user is not null)
+                        Assert.True((await users.DeleteAsync(user)).Succeeded);
+                }
+            }
+        }
+        finally
+        {
+            client?.Dispose();
+            await factory.DisposeAsync();
+        }
+    }
+
+    private static string Password() => $"Test!7a{Guid.NewGuid():N}";
+
+    private async Task<string> CreateUser(string password, string role = AppRoles.Citizen)
+    {
+        using var scope = factory.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var email = $"change-{Guid.NewGuid():N}@example.invalid";
+        var user = new ApplicationUser
+        {
+            Id = Guid.NewGuid(), FirstName = "Test", LastName = "Account",
+            UserName = email, Email = email
+        };
+        Assert.True((await users.CreateAsync(user, password)).Succeeded);
+        createdUsers.Add(user.Id);
+        Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
+        return email;
+    }
+
+    private async Task<string> Login(string email, string password)
+    {
+        using var response = await client.PostAsJsonAsync("/api/auth/login", new { email, password });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var data = await response.Content.ReadFromJsonAsync<JsonElement>();
+        return data.GetProperty("accessToken").GetString()!;
+    }
+
+    private async Task<HttpStatusCode> Me(string token)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/me");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var response = await client.SendAsync(request);
+        return response.StatusCode;
+    }
+
+    private async Task<HttpStatusCode> Change(string? token, string currentPassword, string newPassword)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint)
+        {
+            Content = JsonContent.Create(new { currentPassword, newPassword })
+        };
+        if (token is not null)
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        using var response = await client.SendAsync(request);
+        if (response.IsSuccessStatusCode)
+        {
+            var data = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.True(data.GetProperty("passwordChanged").GetBoolean());
+        }
+        return response.StatusCode;
+    }
+
+    [Fact]
+    public async Task RequiresAuthentication()
+    {
+        Assert.Equal(HttpStatusCode.Unauthorized, await Change(null, Password(), Password()));
+    }
+
+    [Theory]
+    [InlineData(AppRoles.Citizen)]
+    [InlineData(AppRoles.Staff)]
+    [InlineData(AppRoles.Admin)]
+    public async Task ChangesOnlySignedInUserAndExpiresAllTheirOldTokens(string role)
+    {
+        var old = Password();
+        var next = Password();
+        var email = await CreateUser(old, role);
+        var token = await Login(email, old);
+        var second = await Login(email, old);
+        var other = await Login(await CreateUser(old), old);
+        Assert.Equal(HttpStatusCode.OK, await Me(second));
+        Assert.Equal(HttpStatusCode.OK, await Change(token, old, next));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await Me(token));
+        Assert.Equal(HttpStatusCode.Unauthorized, await Me(second));
+        Assert.Equal(HttpStatusCode.Unauthorized, await Change(token, next, old));
+        Assert.Equal(HttpStatusCode.OK, await Me(other));
+        using var rejected = await client.PostAsJsonAsync("/api/auth/login", new { email, password = old });
+        Assert.Equal(HttpStatusCode.Unauthorized, rejected.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, await Me(await Login(email, next)));
+    }
+
+    [Fact]
+    public async Task RejectsWrongCurrentReusedShortAndWeakPasswordsWithoutSigningOut()
+    {
+        var old = Password();
+        var email = await CreateUser(old);
+        var token = await Login(email, old);
+        Assert.Equal(HttpStatusCode.BadRequest, await Change(token, Password(), Password()));
+        Assert.Equal(HttpStatusCode.BadRequest, await Change(token, old, old));
+        Assert.Equal(HttpStatusCode.BadRequest, await Change(token, old, "Aa!6789"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Change(token, old, "onlylowercase"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Change(token, old, Password() + new string('x', 256)));
+        Assert.Equal(HttpStatusCode.OK, await Me(token));
+        Assert.Equal(HttpStatusCode.OK, await Me(await Login(email, old)));
+    }
+
+    [Fact]
+    public async Task LimitsAttemptsPerAccount()
+    {
+        var old = Password();
+        var token = await Login(await CreateUser(old), old);
+        for (var i = 0; i < 5; i++)
+            Assert.Equal(HttpStatusCode.BadRequest, await Change(token, old, old));
+        Assert.Equal(HttpStatusCode.TooManyRequests, await Change(token, old, Password()));
+
+        var other = await Login(await CreateUser(old), old);
+        Assert.Equal(HttpStatusCode.OK, await Change(other, old, Password()));
+    }
+}
