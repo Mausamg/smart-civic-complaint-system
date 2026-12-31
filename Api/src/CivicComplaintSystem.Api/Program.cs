@@ -38,6 +38,14 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode =
         StatusCodes.Status429TooManyRequests;
 
+    options.AddPolicy("reset-password", ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0
+            }));
+
     options.AddPolicy("change-password", context =>
         RateLimitPartition.GetFixedWindowLimiter(
             partitionKey: context.User.FindFirstValue(ClaimTypes.NameIdentifier)
@@ -83,7 +91,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services
     .AddIdentityCore<ApplicationUser>()
     .AddRoles<IdentityRole<Guid>>()
+    .AddDefaultTokenProviders()
     .AddEntityFrameworkStores<AppDbContext>();
+
+builder.Services.AddDataProtection();
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+    options.TokenLifespan = TimeSpan.FromMinutes(30));
 
 var jwtKey = builder.Configuration["Jwt:Key"]
              ?? throw new InvalidOperationException(

@@ -203,6 +203,25 @@ public sealed class AuthController(
         return ValidationProblem(ModelState);
     }
 
+    [AllowAnonymous]
+    [HttpPost("reset-password")]
+    [EnableRateLimiting("reset-password")]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request)
+    {
+        var invalid = new { message = "This reset link is invalid or expired." };
+        var user = await userManager.FindByIdAsync(request.UserId.ToString());
+        if (user is null || !user.IsActive || !user.EmailConfirmed)
+            return BadRequest(invalid);
+
+        var result = await userManager.ResetPasswordAsync(user, request.Token, request.NewPassword);
+        if (result.Succeeded)
+            return Ok(new { passwordReset = true });
+
+        var policyError = result.Errors.FirstOrDefault(e =>
+            e.Code.StartsWith("Password", StringComparison.Ordinal));
+        return BadRequest(new { message = policyError?.Description ?? invalid.message });
+    }
+
     [Authorize]
     [HttpGet("me")]
     [ProducesResponseType(StatusCodes.Status200OK)]

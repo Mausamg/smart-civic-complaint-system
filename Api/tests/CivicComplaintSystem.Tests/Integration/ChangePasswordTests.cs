@@ -106,6 +106,38 @@ public sealed class ChangePasswordTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ResetRequiresConfirmedEmailAndRevokesSessionsAndUsedLinks()
+    {
+        var old = Password();
+        var next = Password();
+        var email = await CreateUser(old);
+        var jwt = await Login(email, old);
+        using var scope = factory.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = (await users.FindByEmailAsync(email))!;
+
+        async Task<HttpStatusCode> Reset(string token, string password)
+        {
+            using var response = await client.PostAsJsonAsync("/api/auth/reset-password",
+                new { userId = user.Id, token, newPassword = password });
+            return response.StatusCode;
+        }
+
+        var early = await users.GeneratePasswordResetTokenAsync(user);
+        Assert.Equal(HttpStatusCode.BadRequest, await Reset(early, next));
+        var confirmation = await users.GenerateEmailConfirmationTokenAsync(user);
+        Assert.True((await users.ConfirmEmailAsync(user, confirmation)).Succeeded);
+        var token = await users.GeneratePasswordResetTokenAsync(user);
+        Assert.Equal(HttpStatusCode.BadRequest, await Reset("invalid", next));
+        Assert.Equal(HttpStatusCode.BadRequest, await Reset(token, "onlylowercase"));
+        Assert.Equal(HttpStatusCode.OK, await Me(jwt));
+        Assert.Equal(HttpStatusCode.OK, await Reset(token, next));
+        Assert.Equal(HttpStatusCode.Unauthorized, await Me(jwt));
+        Assert.Equal(HttpStatusCode.BadRequest, await Reset(token, old));
+        Assert.Equal(HttpStatusCode.OK, await Me(await Login(email, next)));
+    }
+
+    [Fact]
     public async Task RequiresAuthentication()
     {
         Assert.Equal(HttpStatusCode.Unauthorized, await Change(null, Password(), Password()));
