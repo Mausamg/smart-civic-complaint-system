@@ -1,6 +1,7 @@
 using CivicComplaintSystem.Api.Features.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 
@@ -11,9 +12,26 @@ namespace CivicComplaintSystem.Api.Features.Auth;
 public sealed class AuthController(
     UserManager<ApplicationUser> userManager,
     JwtTokenService jwtTokenService,
-    IConfiguration configuration)
+    IConfiguration configuration, AccountMail? mail = null)
     : ControllerBase
 {
+    [AllowAnonymous, HttpPost("forgot-password"), EnableRateLimiting("account-mail")]
+    public IActionResult ForgotPassword(AccountMailRequest request) =>
+        RequestEmail(request, reset: true);
+
+    [AllowAnonymous, HttpPost("resend-verification"), EnableRateLimiting("account-mail")]
+    public IActionResult ResendVerification(AccountMailRequest request) =>
+        RequestEmail(request, reset: false);
+
+    private IActionResult RequestEmail(AccountMailRequest request, bool reset)
+    {
+        if (mail?.Queue(request.Email, reset) != true)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable);
+
+        return Accepted(new { message = "If the account is eligible, an email will be sent." });
+    }
+
+    [EnableRateLimiting("account-mail")]
     [HttpPost("register")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -92,6 +110,8 @@ public sealed class AuthController(
             return ValidationProblem(ModelState);
         }
 
+        mail?.Queue(email, reset: false);
+
         return StatusCode(
             StatusCodes.Status201Created,
             new
@@ -168,6 +188,74 @@ public sealed class AuthController(
         });
     }
 
+
+    [Authorize]
+    [HttpPost("change-password")]
+    [EnableRateLimiting("change-password")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user is null || !user.IsActive)
+            return Unauthorized();
+
+        if (request.CurrentPassword == request.NewPassword)
+            return BadRequest(new { message = "Choose a different new password." });
+
+        var result = await userManager.ChangePasswordAsync(
+            user, request.CurrentPassword, request.NewPassword);
+
+        if (result.Succeeded)
+            return Ok(new { passwordChanged = true });
+
+        foreach (var error in result.Errors)
+        {
+            if (error.Code == nameof(IdentityErrorDescriber.PasswordMismatch))
+                return BadRequest(new { message = "The current password is incorrect." });
+
+            ModelState.AddModelError(error.Code, error.Description);
+        }
+
+        return ValidationProblem(ModelState);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("confirm-email")]
+    [EnableRateLimiting("recovery-links")]
+    public async Task<IActionResult> ConfirmEmail(ConfirmEmailRequest request)
+    {
+        var user = await userManager.FindByIdAsync(request.UserId.ToString());
+        if (user is null || !user.IsActive || user.EmailConfirmed ||
+            string.IsNullOrWhiteSpace(user.Email) ||
+            !(await userManager.ConfirmEmailAsync(user, request.Token)).Succeeded)
+        {
+            return BadRequest(new { message = "This confirmation link is invalid or expired." });
+        }
+
+        return Ok(new { emailConfirmed = true });
+    }
+
+    [AllowAnonymous]
+    [HttpPost("reset-password")]
+    [EnableRateLimiting("recovery-links")]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request)
+    {
+        var invalid = new { message = "This reset link is invalid or expired." };
+        var user = await userManager.FindByIdAsync(request.UserId.ToString());
+        if (user is null || !user.IsActive || !user.EmailConfirmed)
+            return BadRequest(invalid);
+
+        var result = await userManager.ResetPasswordAsync(user, request.Token, request.NewPassword);
+        if (result.Succeeded)
+            return Ok(new { passwordReset = true });
+
+        var policyError = result.Errors.FirstOrDefault(e =>
+            e.Code.StartsWith("Password", StringComparison.Ordinal));
+        return BadRequest(new { message = policyError?.Description ?? invalid.message });
+    }
 
     [Authorize]
     [HttpGet("me")]

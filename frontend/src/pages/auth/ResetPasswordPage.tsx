@@ -1,59 +1,87 @@
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Form';
+import { accountAction, accountError } from '@/services/authService';
 import { useApp } from '@/context/AppContext';
-import { ArrowLeft,CheckCircle2,Lock } from 'lucide-react';
-import { useState } from 'react';
-import { Link,useNavigate } from 'react-router-dom';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 
-export function ResetPasswordPage() {
-  const { addToast } = useApp();
-  const navigate = useNavigate();
-  const [code, setCode] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
+export function AccountLinkPage({ verify = false }: { verify?: boolean }) {
+  const { hash } = useLocation();
+  const { user, logout } = useApp();
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const params = new URLSearchParams(hash.slice(1));
+  const userId = params.get('userId') ?? '';
+  const token = params.get('token') ?? '';
+  const valid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(userId)
+    && params.getAll('userId').length === 1 && params.getAll('token').length === 1
+    && token.length > 0 && token.length <= 2048 && !/\s/.test(token);
 
-  const strength = password.length >= 8 && /[A-Z]/.test(password) && /[0-9]/.test(password);
+  useEffect(() => {
+    if (hash && window.location.hash === hash) {
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+    }
+  }, [hash]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!valid || busy || done) return;
+    const fields = new FormData(event.currentTarget);
+    const newPassword = String(fields.get('newPassword') ?? '');
+    if (!verify && (newPassword.length < 8 || newPassword.length > 256))
+      return setError('Use 8 to 256 characters.');
+    if (!verify && newPassword !== fields.get('confirmation'))
+      return setError('The passwords do not match.');
+
+    setBusy(true);
     setError('');
-    if (!code.trim()) return setError('Enter the verification code from your email');
-    if (password.length < 8) return setError('Password must be at least 8 characters');
-    if (password !== confirm) return setError('Passwords do not match');
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      addToast({ type: 'success', title: 'Password reset', message: 'You can now sign in with your new password.' });
-      navigate('/login');
-    }, 800);
-  };
+    try {
+      if (verify) {
+        await accountAction('confirm-email', { userId, token });
+      } else {
+        await accountAction('reset-password', { userId, token, newPassword });
+        if (user?.id.toLowerCase() === userId.toLowerCase()) logout();
+      }
+      setDone(true);
+    } catch (reason) {
+      setError(accountError(reason));
+    } finally {
+      setBusy(false);
+    }
+  }
 
+  const title = verify ? 'Verify your email' : 'Reset your password';
   return (
-    <AuthLayout title="Reset password" subtitle="Enter the code from your email and choose a new password.">
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <Input label="Verification code" required value={code} onChange={(e) => setCode(e.target.value)} placeholder="6-digit code" error={error && !code ? error : ''} />
-        <div>
-          <Input label="New password" isPassword required value={password} onChange={(e) => setPassword(e.target.value)} leftIcon={<Lock className="h-4 w-4" />} placeholder="At least 8 characters" />
-          {password && (
-            <div className="mt-2 flex items-center gap-1.5 text-xs">
-              <span className={`flex items-center gap-1 ${strength ? 'text-success-600' : 'text-ink-400'}`}>
-                <CheckCircle2 className="h-3.5 w-3.5" /> {strength ? 'Strong password' : 'Add uppercase and a number'}
-              </span>
-            </div>
-          )}
-        </div>
-        <Input label="Confirm new password" isPassword required value={confirm} onChange={(e) => setConfirm(e.target.value)} leftIcon={<Lock className="h-4 w-4" />} placeholder="Re-enter password" error={error && password !== confirm ? error : ''} />
-        {error && (code && (password.length < 8 || password !== confirm)) && (
-          <p className="text-xs text-error-600">{error}</p>
+    <AuthLayout title={title} subtitle={done ? 'All done.' : 'Email links expire after 30 minutes.'}>
+      <div className="space-y-5 text-sm">
+        {done ? (
+          <p role="status">{verify ? 'Your email is verified.' : 'Password reset. Sign in with your new password.'}</p>
+        ) : !valid ? (
+          <p role="alert">This link is incomplete. Reopen the original email or request a new link.</p>
+        ) : (
+          <form onSubmit={submit} className="space-y-4">
+            {verify ? <p>Confirm that you requested this email for your CivicLink account.</p> : (
+              <>
+                <Input label="New password" name="newPassword" isPassword required disabled={busy}
+                  minLength={8} maxLength={256} autoComplete="new-password"
+                  hint="Use 8–256 characters with uppercase and lowercase letters, a number and a symbol." />
+                <Input label="Confirm new password" name="confirmation" isPassword required
+                  maxLength={256} autoComplete="new-password" disabled={busy} />
+              </>
+            )}
+            {error && <p role="alert" className="text-error-600">{error}</p>}
+            <Button type="submit" fullWidth size="lg" loading={busy}>
+              {busy ? 'Submitting…' : title}
+            </Button>
+          </form>
         )}
-        <Button type="submit" fullWidth size="lg" loading={loading}>Reset password</Button>
-        <Link to="/login" className="flex items-center justify-center gap-1.5 text-sm text-ink-500 hover:text-primary-600">
-          <ArrowLeft className="h-4 w-4" /> Back to login
-        </Link>
-      </form>
+        {!done && <Link className="block font-medium underline" to={verify ? '/resend-verification' : '/forgot-password'}>
+          Request a new link
+        </Link>}
+        <Link className="block font-semibold underline" to="/login">{user ? 'Go to dashboard' : 'Sign in'}</Link>
+      </div>
     </AuthLayout>
   );
 }

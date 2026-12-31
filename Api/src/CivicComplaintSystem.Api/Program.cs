@@ -1,3 +1,4 @@
+using CivicComplaintSystem.Api.Services.Email;
 using System.Threading.RateLimiting;
 using System.Security.Claims;
 using System.Text;
@@ -38,6 +39,33 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode =
         StatusCodes.Status429TooManyRequests;
 
+    options.AddPolicy("account-mail", ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5, Window = TimeSpan.FromMinutes(1), QueueLimit = 0
+            }));
+
+    options.AddPolicy("recovery-links", ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0
+            }));
+
+    options.AddPolicy("change-password", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+
     options.AddPolicy("location-search", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             partitionKey:
@@ -72,7 +100,13 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services
     .AddIdentityCore<ApplicationUser>()
     .AddRoles<IdentityRole<Guid>>()
+    .AddPasswordValidator<DifferentPasswordValidator>()
+    .AddDefaultTokenProviders()
     .AddEntityFrameworkStores<AppDbContext>();
+
+builder.Services.AddDataProtection();
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+    options.TokenLifespan = TimeSpan.FromMinutes(30));
 
 var jwtKey = builder.Configuration["Jwt:Key"]
              ?? throw new InvalidOperationException(
@@ -136,10 +170,11 @@ builder.Services
                             await userManager.FindByIdAsync(
                                 userId);
 
-                        if (user is null ||
-                            !user.IsActive)
-                            context.Fail(
-                                "User account is invalid or inactive.");
+                        if (user is null || !user.IsActive ||
+                            !JwtTokenService.IsCurrentSession(context.Principal, user))
+                        {
+                            context.Fail("This session is no longer valid.");
+                        }
                     }
             };
     });
@@ -161,7 +196,27 @@ builder.Services.AddCors(options =>
     });
 });
 
+if (builder.Environment.IsDevelopment())
+    builder.Services.AddTransient<IEmailService, MailpitEmailService>();
+
+if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddSingleton<AccountMail>();
+    builder.Services.AddHostedService<AccountMail>(sp => sp.GetRequiredService<AccountMail>());
+}
+
 var app = builder.Build();
+
+if (args is ["--check-mailpit", var checkId])
+{
+    if (!app.Environment.IsDevelopment())
+        throw new InvalidOperationException("Mailpit checks require Development.");
+
+    var sender = app.Services.GetRequiredService<IEmailService>();
+    await sender.SendAsync("test@example.invalid", $"CivicLink API {Guid.Parse(checkId)}",
+        "This test email was sent by the CivicLink ASP.NET Core backend.");
+    return;
+}
 
 using (var scope = app.Services.CreateScope())
 {
