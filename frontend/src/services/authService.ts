@@ -101,7 +101,8 @@ export async function registerUser(
         data?.message ||
         firstError ||
         data?.title ||
-        'Registration failed. Please try again.'
+        (response.status === 429 ? 'Too many requests. Try again in a minute.' :
+          'Registration failed. Please try again.')
     );
   }
 }
@@ -154,4 +155,25 @@ export async function changePassword(
   if (result?.passwordChanged !== true) {
     throw new Error('The server did not confirm the password change.');
   }
+}
+
+type AccountAction = 'forgot-password' | 'resend-verification' | 'confirm-email' | 'reset-password';
+
+export async function accountAction(action: AccountAction, json: Record<string, string>) {
+  const data = await apiRequest<Record<string, unknown>>('/api/auth/' + action, {
+    method: 'POST', json, redirect: 'error', cache: 'no-store',
+  });
+  const ok = action === 'confirm-email' ? data?.emailConfirmed === true
+    : action === 'reset-password' ? data?.passwordReset === true
+    : typeof data?.message === 'string' && data.message.length > 0;
+  if (!ok) throw new Error('Unexpected account response.');
+}
+
+export function accountError(error: unknown) {
+  if (error instanceof ApiError) {
+    if (error.status === 429) return 'Too many requests. Try again in a minute.';
+    if (error.status === 400) return error.message;
+    if (error.status === 503) return 'Account email is unavailable. Please try again later.';
+  }
+  return 'We could not confirm the request. Check your connection and try again.';
 }

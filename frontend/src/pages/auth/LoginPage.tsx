@@ -87,7 +87,10 @@ export function LoginPage() {
           placeholder="Enter your password"
         />
 
-        <div className="flex justify-end text-sm">
+        <div className="flex flex-wrap justify-between gap-3 text-sm">
+          <Link to="/resend-verification" className="font-medium text-primary-600 hover:underline">
+            Resend verification email
+          </Link>
           <Link
             to="/forgot-password"
             className="font-medium text-primary-600 hover:underline"

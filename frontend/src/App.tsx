@@ -13,10 +13,10 @@ import { PublicMapPage } from "./pages/public/PublicMapPage";
 import { TrackPage } from "./pages/public/TrackPage";
 
 // Auth Pages
-import { ForgotPasswordPage } from "./pages/auth/ForgetPasswordPage";
+import { RequestLinkPage } from "./pages/auth/ForgetPasswordPage";
 import { LoginPage } from "./pages/auth/LoginPage";
 import { RegisterPage } from "./pages/auth/RegsiterPage";
-import { ResetPasswordPage } from "./pages/auth/ResetPasswordPage";
+import { AccountLinkPage } from "./pages/auth/ResetPasswordPage";
 
 // Citizen Pages
 import { AnnouncementsPage } from "./pages/citizen/AnnouncementsPage";
@@ -63,6 +63,7 @@ function RequireRole({ role, children }: { role: 'citizen' | 'staff' | 'admin'; 
   }
 
 function AppRoutes() {
+  const { key } = useLocation();
   const { role, authLoading } = useApp();
 
   if (authLoading) {
@@ -90,9 +91,11 @@ function AppRoutes() {
       {/* Auth Routes */}
       <Route path="/login" element={ role? <Navigate to={`/${role}/dashboard`} replace />:<LoginPage/>}/>
       <Route path="/register" element={ role? <Navigate to={`/${role}/dashboard`} replace />:<RegisterPage/>}/>
-      <Route path="/forgot-password" element={<ForgotPasswordPage/>}/>
-      <Route path="/reset-password" element={<ResetPasswordPage/>}/>
-      <Route path="/verify-email" element={<Navigate to="/register" replace />} />
+      <Route path="/forgot-password" element={<RequestLinkPage key={key}/>}/>
+      <Route path="/reset-password" element={<AccountLinkPage key={key}/>}/>
+      <Route path="/verify-email" element={<AccountLinkPage key={key} verify/>} />
+
+      <Route path="/resend-verification" element={<RequestLinkPage key={key} verify/>}/>
 
       {/* Citizen Routes */}
       <Route path="/citizen" element={<RequireRole role="citizen"><DashboardLayout /></RequireRole>}>

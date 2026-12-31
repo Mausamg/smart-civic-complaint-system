@@ -77,7 +77,7 @@ export function RegisterPage() {
       addToast({
         type: 'success',
         title: 'Account created successfully',
-        message: 'You can now sign in to your CivicLink account.',
+        message: 'Check your inbox to verify your email. You can request another link on the sign-in page.',
       });
 
       navigate('/login', { replace: true });
