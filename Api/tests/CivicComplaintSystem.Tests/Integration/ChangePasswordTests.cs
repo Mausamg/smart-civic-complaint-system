@@ -138,6 +138,36 @@ public sealed class ChangePasswordTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task EmailConfirmationRejectsWrongUserWrongPurposeAndReplay()
+    {
+        var email = await CreateUser(Password());
+        var other = await CreateUser(Password());
+        using var scope = factory.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = (await users.FindByEmailAsync(email))!;
+        var second = (await users.FindByEmailAsync(other))!;
+
+        async Task<HttpStatusCode> Confirm(Guid userId, string token)
+        {
+            using var result = await client.PostAsJsonAsync("/api/auth/confirm-email",
+                new { userId, token });
+            return result.StatusCode;
+        }
+
+        var code = await users.GenerateEmailConfirmationTokenAsync(user);
+        var reset = await users.GeneratePasswordResetTokenAsync(user);
+        Assert.Equal(HttpStatusCode.BadRequest, await Confirm(second.Id, code));
+        Assert.Equal(HttpStatusCode.BadRequest, await Confirm(user.Id, reset));
+        Assert.Equal(HttpStatusCode.OK, await Confirm(user.Id, code));
+        Assert.Equal(HttpStatusCode.BadRequest, await Confirm(user.Id, code));
+
+        using var check = factory.Services.CreateScope();
+        var reader = check.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        Assert.True((await reader.FindByEmailAsync(email))!.EmailConfirmed);
+        Assert.False((await reader.FindByEmailAsync(other))!.EmailConfirmed);
+    }
+
+    [Fact]
     public async Task RequiresAuthentication()
     {
         Assert.Equal(HttpStatusCode.Unauthorized, await Change(null, Password(), Password()));

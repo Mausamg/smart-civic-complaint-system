@@ -204,8 +204,24 @@ public sealed class AuthController(
     }
 
     [AllowAnonymous]
+    [HttpPost("confirm-email")]
+    [EnableRateLimiting("recovery-links")]
+    public async Task<IActionResult> ConfirmEmail(ConfirmEmailRequest request)
+    {
+        var user = await userManager.FindByIdAsync(request.UserId.ToString());
+        if (user is null || !user.IsActive || user.EmailConfirmed ||
+            string.IsNullOrWhiteSpace(user.Email) ||
+            !(await userManager.ConfirmEmailAsync(user, request.Token)).Succeeded)
+        {
+            return BadRequest(new { message = "This confirmation link is invalid or expired." });
+        }
+
+        return Ok(new { emailConfirmed = true });
+    }
+
+    [AllowAnonymous]
     [HttpPost("reset-password")]
-    [EnableRateLimiting("reset-password")]
+    [EnableRateLimiting("recovery-links")]
     public async Task<IActionResult> ResetPassword(ResetPasswordRequest request)
     {
         var invalid = new { message = "This reset link is invalid or expired." };
