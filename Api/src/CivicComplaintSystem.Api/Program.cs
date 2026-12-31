@@ -1,3 +1,4 @@
+using CivicComplaintSystem.Api.Services.Email;
 using System.Threading.RateLimiting;
 using System.Security.Claims;
 using System.Text;
@@ -186,7 +187,21 @@ builder.Services.AddCors(options =>
     });
 });
 
+if (builder.Environment.IsDevelopment())
+    builder.Services.AddTransient<IEmailService, MailpitEmailService>();
+
 var app = builder.Build();
+
+if (args is ["--check-mailpit", var checkId])
+{
+    if (!app.Environment.IsDevelopment())
+        throw new InvalidOperationException("Mailpit checks require Development.");
+
+    var sender = app.Services.GetRequiredService<IEmailService>();
+    await sender.SendAsync("test@example.invalid", $"CivicLink API {Guid.Parse(checkId)}",
+        "This test email was sent by the CivicLink ASP.NET Core backend.");
+    return;
+}
 
 using (var scope = app.Services.CreateScope())
 {
