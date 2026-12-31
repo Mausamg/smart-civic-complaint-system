@@ -167,6 +167,39 @@ public sealed class ChangePasswordTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ResetRejectsCurrentPasswordAndAllowsRetryWithSameLink()
+    {
+        var current = Password();
+        var email = await CreateUser(current);
+        using var scope = factory.Services.CreateScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = (await users.FindByEmailAsync(email))!;
+        var confirmation = await users.GenerateEmailConfirmationTokenAsync(user);
+        Assert.True((await users.ConfirmEmailAsync(user, confirmation)).Succeeded);
+        var jwt = await Login(email, current);
+        var token = await users.GeneratePasswordResetTokenAsync(user);
+
+        Task<HttpResponseMessage> Reset(string code, string password) =>
+            client.PostAsJsonAsync("/api/auth/reset-password",
+                new { userId = user.Id, token = code, newPassword = password });
+
+        using var invalid = await Reset("invalid", current);
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        Assert.Contains("invalid or expired", await invalid.Content.ReadAsStringAsync());
+
+        using var same = await Reset(token, current);
+        Assert.Equal(HttpStatusCode.BadRequest, same.StatusCode);
+        Assert.Contains("different from your current password", await same.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, await Me(jwt));
+
+        var next = Password();
+        using var retry = await Reset(token, next);
+        Assert.Equal(HttpStatusCode.OK, retry.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, await Me(jwt));
+        await Login(email, next);
+    }
+
+    [Fact]
     public async Task ResetRequiresConfirmedEmailAndRevokesSessionsAndUsedLinks()
     {
         var old = Password();
